@@ -1,4 +1,5 @@
 import express from 'express';
+import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,11 +14,30 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+function getArgValue(flag: string): string | undefined {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === flag && args[i + 1]) return args[i + 1];
+    if (args[i].startsWith(`${flag}=`)) return args[i].slice(flag.length + 1);
+  }
+  return undefined;
+}
+
+const cliPort = getArgValue('--port');
+const cliHost = getArgValue('--host');
+const envPort =
+  process.env.PORT &&
+  !(process.env.NGINX_PORT && process.env.PORT === process.env.NGINX_PORT)
+    ? process.env.PORT
+    : process.env.DEFAULT_APP_PORT || '3000';
+
+const PORT = parseInt(cliPort || envPort, 10) || 3000;
+const HOST = cliHost || process.env.HOST || '0.0.0.0';
 const isProduction = process.env.NODE_ENV === 'production';
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
 
   // Initialize SQLite database & seed
   initDb();
@@ -63,7 +83,7 @@ async function startServer() {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: process.env.DISABLE_HMR !== 'true',
+        hmr: process.env.DISABLE_HMR !== 'true' ? { server: httpServer } : false,
         watch: process.env.DISABLE_HMR === 'true' ? null : {},
       },
       appType: 'spa',
@@ -80,8 +100,8 @@ async function startServer() {
     }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 PakServices SMM Panel running on http://0.0.0.0:${PORT}`);
+  httpServer.listen(PORT, HOST, () => {
+    console.log(`🚀 PakServices SMM Panel running on http://${HOST}:${PORT}`);
   });
 }
 

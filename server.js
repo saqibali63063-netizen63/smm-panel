@@ -1,4 +1,5 @@
 import express, { Router } from "express";
+import http from "node:http";
 import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -2688,10 +2689,22 @@ adminRouter.post("/database/restore", (req, res) => {
 dotenv.config();
 var __filename = fileURLToPath(import.meta.url);
 var __dirname = path.dirname(__filename);
-var PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3e3;
+function getArgValue(flag) {
+	const args = process.argv.slice(2);
+	for (let i = 0; i < args.length; i++) {
+		if (args[i] === flag && args[i + 1]) return args[i + 1];
+		if (args[i].startsWith(`${flag}=`)) return args[i].slice(flag.length + 1);
+	}
+}
+var cliPort = getArgValue("--port");
+var cliHost = getArgValue("--host");
+var envPort = process.env.PORT && !(process.env.NGINX_PORT && process.env.PORT === process.env.NGINX_PORT) ? process.env.PORT : process.env.DEFAULT_APP_PORT || "3000";
+var PORT = parseInt(cliPort || envPort, 10) || 3e3;
+var HOST = cliHost || process.env.HOST || "0.0.0.0";
 var isProduction = process.env.NODE_ENV === "production";
 async function startServer() {
 	const app = express();
+	const httpServer = http.createServer(app);
 	initDb();
 	console.log("✅ SQLite database initialized and pre-seeded.");
 	try {
@@ -2723,7 +2736,7 @@ async function startServer() {
 		const vite = await createServer({
 			server: {
 				middlewareMode: true,
-				hmr: process.env.DISABLE_HMR !== "true",
+				hmr: process.env.DISABLE_HMR !== "true" ? { server: httpServer } : false,
 				watch: process.env.DISABLE_HMR === "true" ? null : {}
 			},
 			appType: "spa"
@@ -2738,8 +2751,8 @@ async function startServer() {
 			});
 		}
 	}
-	app.listen(PORT, "0.0.0.0", () => {
-		console.log(`🚀 PakServices SMM Panel running on http://0.0.0.0:${PORT}`);
+	httpServer.listen(PORT, HOST, () => {
+		console.log(`🚀 PakServices SMM Panel running on http://${HOST}:${PORT}`);
 	});
 }
 startServer().catch((err) => {

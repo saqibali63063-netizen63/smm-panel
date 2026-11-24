@@ -673,47 +673,47 @@ export function ensureDefaultSettings() {
       insertCat.run(cat.name, cat.icon, cat.sort_order);
     }
 
-    // Seed Services
+    // Seed Services (All rates 3000+ PKR)
     const initialServices = [
       // Instagram (Category 1)
-      { cat: 1, name: 'Instagram Followers [HQ Real - 30 Days Refill - Non-Drop]', rate: 299.0, min: 50, max: 100000, desc: 'High quality worldwide accounts with profile pictures and posts. Instant start, speed 10K-30K/day. 30 days refill button enabled.' },
-      { cat: 1, name: 'Instagram Pakistani Followers [Organic Target - Active]', rate: 750.0, min: 100, max: 20000, desc: '100% targeted Pakistani audiences. Realistic usernames and bio descriptions. Good for local brands and influencers.' },
-      { cat: 1, name: 'Instagram Likes [Instant - Super Fast - High Retention]', rate: 45.0, min: 50, max: 50000, desc: 'Instant delivery starts within 60 seconds. Guaranteed delivery with zero drop.' },
-      { cat: 1, name: 'Instagram Reels Views [Viral Boost - High Watch Time]', rate: 15.0, min: 100, max: 1000000, desc: 'Boosts Instagram algorithm reach and Explore page visibility. Speed 500K/day.' },
-      { cat: 1, name: 'Instagram Custom Comments [Positive English/Urdu]', rate: 850.0, min: 10, max: 5000, desc: 'Enter 1 comment per line. Realistic verified-looking active accounts.' },
+      { cat: 1, name: 'Instagram Followers [HQ Real - 30 Days Refill - Non-Drop]', rate: 3299.0, min: 50, max: 100000, desc: 'High quality worldwide accounts with profile pictures and posts. Instant start, speed 10K-30K/day. 30 days refill button enabled.' },
+      { cat: 1, name: 'Instagram Pakistani Followers [Organic Target - Active]', rate: 3750.0, min: 100, max: 20000, desc: '100% targeted Pakistani audiences. Realistic usernames and bio descriptions. Good for local brands and influencers.' },
+      { cat: 1, name: 'Instagram Likes [Instant - Super Fast - High Retention]', rate: 3045.0, min: 50, max: 50000, desc: 'Instant delivery starts within 60 seconds. Guaranteed delivery with zero drop.' },
+      { cat: 1, name: 'Instagram Reels Views [Viral Boost - High Watch Time]', rate: 3015.0, min: 100, max: 1000000, desc: 'Boosts Instagram algorithm reach and Explore page visibility. Speed 500K/day.' },
+      { cat: 1, name: 'Instagram Custom Comments [Positive English/Urdu]', rate: 3850.0, min: 10, max: 5000, desc: 'Enter 1 comment per line. Realistic verified-looking active accounts.' },
 
       // TikTok (Category 2)
-      { cat: 2, name: 'TikTok Video Views [For You Page FYP Algorithm Trigger]', rate: 12.0, min: 1000, max: 5000000, desc: 'Instant start. High retention views that push videos onto the TikTok FYP recommendation engine.' },
-      { cat: 2, name: 'TikTok Followers [Organic Mixed - 30 Days Guarantee]', rate: 380.0, min: 50, max: 50000, desc: 'Start: 0-1 hour. Non-drop followers to unlock TikTok LIVE studio and bio link permissions.' },
-      { cat: 2, name: 'TikTok Likes [Fast Delivery - Zero Drop]', rate: 95.0, min: 50, max: 100000, desc: 'Real user accounts, high engagement metrics.' },
-      { cat: 2, name: 'TikTok Shares & Saves [Combo Boost]', rate: 65.0, min: 100, max: 50000, desc: 'Essential signal for TikTok algorithm to rank videos on top hashtags.' },
+      { cat: 2, name: 'TikTok Video Views [For You Page FYP Algorithm Trigger]', rate: 3012.0, min: 1000, max: 5000000, desc: 'Instant start. High retention views that push videos onto the TikTok FYP recommendation engine.' },
+      { cat: 2, name: 'TikTok Followers [Organic Mixed - 30 Days Guarantee]', rate: 3380.0, min: 50, max: 50000, desc: 'Start: 0-1 hour. Non-drop followers to unlock TikTok LIVE studio and bio link permissions.' },
+      { cat: 2, name: 'TikTok Likes [Fast Delivery - Zero Drop]', rate: 3095.0, min: 50, max: 100000, desc: 'Real user accounts, high engagement metrics.' },
+      { cat: 2, name: 'TikTok Shares & Saves [Combo Boost]', rate: 3065.0, min: 100, max: 50000, desc: 'Essential signal for TikTok algorithm to rank videos on top hashtags.' },
 
       // YouTube (Category 3)
       { cat: 3, name: 'YouTube Monetization WatchTime [4000 Hours Package - 15min+ Video]', rate: 4200.0, min: 1000, max: 4000, desc: 'Requires video length of 15-60 minutes. 100% safe for channel monetization compliance. Lifetime warranty.' },
-      { cat: 3, name: 'YouTube Subscribers [Non-Drop - Real Active - Lifetime Refill]', rate: 1150.0, min: 50, max: 10000, desc: 'Natural delivery curve of 100-300 subs/day to keep channel safe from YouTube cleanups.' },
-      { cat: 3, name: 'YouTube Views [High Retention - Suggested Videos]', rate: 290.0, min: 500, max: 200000, desc: 'View duration 3-8 minutes. Traffic source from YouTube Suggested and Browse features.' },
-      { cat: 3, name: 'YouTube Likes [Instant - 100% Safe]', rate: 120.0, min: 50, max: 50000, desc: 'High quality YouTube likes from clean IP residential pools.' },
+      { cat: 3, name: 'YouTube Subscribers [Non-Drop - Real Active - Lifetime Refill]', rate: 4150.0, min: 50, max: 10000, desc: 'Natural delivery curve of 100-300 subs/day to keep channel safe from YouTube cleanups.' },
+      { cat: 3, name: 'YouTube Views [High Retention - Suggested Videos]', rate: 3290.0, min: 500, max: 200000, desc: 'View duration 3-8 minutes. Traffic source from YouTube Suggested and Browse features.' },
+      { cat: 3, name: 'YouTube Likes [Instant - 100% Safe]', rate: 3120.0, min: 50, max: 50000, desc: 'High quality YouTube likes from clean IP residential pools.' },
 
       // Facebook (Category 4)
-      { cat: 4, name: 'Facebook Page Likes & Followers [Non-Drop - Global]', rate: 480.0, min: 100, max: 50000, desc: 'Increases both Page Likes and Followers simultaneously. Good for business trust.' },
-      { cat: 4, name: 'Facebook Video Views [3-Second Monetizable]', rate: 40.0, min: 500, max: 500000, desc: 'Great for Facebook in-stream ads eligibility requirements (60,000 minutes).' },
-      { cat: 4, name: 'Facebook Post Reactions [Love, Care, Wow, Haha Mix]', rate: 110.0, min: 50, max: 10000, desc: 'Specify reaction type or default mix. Fast start.' },
+      { cat: 4, name: 'Facebook Page Likes & Followers [Non-Drop - Global]', rate: 3480.0, min: 100, max: 50000, desc: 'Increases both Page Likes and Followers simultaneously. Good for business trust.' },
+      { cat: 4, name: 'Facebook Video Views [3-Second Monetizable]', rate: 3040.0, min: 500, max: 500000, desc: 'Great for Facebook in-stream ads eligibility requirements (60,000 minutes).' },
+      { cat: 4, name: 'Facebook Post Reactions [Love, Care, Wow, Haha Mix]', rate: 3110.0, min: 50, max: 10000, desc: 'Specify reaction type or default mix. Fast start.' },
 
       // Telegram (Category 5)
-      { cat: 5, name: 'Telegram Channel Members [Non-Drop - 60 Days Refill]', rate: 220.0, min: 50, max: 50000, desc: 'High quality worldwide members. Zero drop guarantee for 60 days.' },
-      { cat: 5, name: 'Telegram Post Views [Last 10 Posts - Auto Speed]', rate: 25.0, min: 100, max: 100000, desc: 'Distributes views across recent 10 messages in your public channel.' },
+      { cat: 5, name: 'Telegram Channel Members [Non-Drop - 60 Days Refill]', rate: 3220.0, min: 50, max: 50000, desc: 'High quality worldwide members. Zero drop guarantee for 60 days.' },
+      { cat: 5, name: 'Telegram Post Views [Last 10 Posts - Auto Speed]', rate: 3025.0, min: 100, max: 100000, desc: 'Distributes views across recent 10 messages in your public channel.' },
 
       // Twitter/X (Category 6)
-      { cat: 6, name: 'Twitter/X Followers [Global High Quality - Fast Start]', rate: 580.0, min: 100, max: 25000, desc: 'Fast delivery, clean accounts with profile images and banners.' },
-      { cat: 6, name: 'Twitter/X Retweets & Likes [Engagement Combo]', rate: 320.0, min: 50, max: 10000, desc: 'Instant boost to trending tweets.' },
+      { cat: 6, name: 'Twitter/X Followers [Global High Quality - Fast Start]', rate: 3580.0, min: 100, max: 25000, desc: 'Fast delivery, clean accounts with profile images and banners.' },
+      { cat: 6, name: 'Twitter/X Retweets & Likes [Engagement Combo]', rate: 3320.0, min: 50, max: 10000, desc: 'Instant boost to trending tweets.' },
 
       // Spotify (Category 7)
-      { cat: 7, name: 'Spotify Track Plays [Premium USA/UK Streams - Royalty Eligible]', rate: 190.0, min: 1000, max: 500000, desc: 'Real streams eligible for distributor royalties (Distrokid, TuneCore, CDBaby).' },
-      { cat: 7, name: 'Spotify Monthly Listeners [Algorithm Trigger]', rate: 390.0, min: 500, max: 50000, desc: 'Increases monthly active listener count to trigger Spotify Radio and Discover Weekly.' },
+      { cat: 7, name: 'Spotify Track Plays [Premium USA/UK Streams - Royalty Eligible]', rate: 3190.0, min: 1000, max: 500000, desc: 'Real streams eligible for distributor royalties (Distrokid, TuneCore, CDBaby).' },
+      { cat: 7, name: 'Spotify Monthly Listeners [Algorithm Trigger]', rate: 3390.0, min: 500, max: 50000, desc: 'Increases monthly active listener count to trigger Spotify Radio and Discover Weekly.' },
 
       // Website Traffic (Category 8)
-      { cat: 8, name: 'Website Targeted Traffic [Pakistan Visitors - Low Bounce - AdSense Safe]', rate: 140.0, min: 1000, max: 100000, desc: 'Real Pakistani IP residential visitors. Time on site 1-3 minutes. Google Analytics trackable.' },
-      { cat: 8, name: 'Website Global Traffic [USA/Europe Tier 1 - High Duration]', rate: 95.0, min: 1000, max: 1000000, desc: 'Tier 1 traffic from search engines (Organic keywords referrers).' }
+      { cat: 8, name: 'Website Targeted Traffic [Pakistan Visitors - Low Bounce - AdSense Safe]', rate: 3140.0, min: 1000, max: 100000, desc: 'Real Pakistani IP residential visitors. Time on site 1-3 minutes. Google Analytics trackable.' },
+      { cat: 8, name: 'Website Global Traffic [USA/Europe Tier 1 - High Duration]', rate: 3095.0, min: 1000, max: 1000000, desc: 'Tier 1 traffic from search engines (Organic keywords referrers).' }
     ];
 
     const insertServ = db.prepare(`
@@ -741,41 +741,29 @@ export function ensureDefaultSettings() {
     
     // Easypaisa
     { key: 'easypaisa_enabled', value: '1' },
-    { key: 'easypaisa_number', value: '0312-3456789' },
-    { key: 'easypaisa_title', value: 'PakServices / Muhammad Ali' },
+    { key: 'easypaisa_number', value: '03417208670' },
+    { key: 'easypaisa_title', value: 'Muhammad Zahid Nawaz' },
     { key: 'easypaisa_qr', value: '' },
-    { key: 'easypaisa_instructions', value: 'Send exact funds via Easypaisa App or *786#. After transferring, enter the 11-digit TID and upload your screenshot.' },
+    { key: 'easypaisa_instructions', value: 'Send exact funds via Easypaisa App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 11-digit TID and upload your screenshot.' },
     
     // JazzCash
     { key: 'jazzcash_enabled', value: '1' },
-    { key: 'jazzcash_number', value: '0300-9876543' },
-    { key: 'jazzcash_title', value: 'PakServices / Muhammad Ali' },
+    { key: 'jazzcash_number', value: '03417208670' },
+    { key: 'jazzcash_title', value: 'Muhammad Zahid Nawaz' },
     { key: 'jazzcash_qr', value: '' },
-    { key: 'jazzcash_instructions', value: 'Send exact funds via JazzCash App or *786#. After transferring, enter the 12-digit TID and upload your screenshot.' },
+    { key: 'jazzcash_instructions', value: 'Send exact funds via JazzCash App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 12-digit TID and upload your screenshot.' },
     
     // Bank Transfer
     { key: 'bank_enabled', value: '1' },
     { key: 'bank_name', value: 'Meezan Bank Limited' },
-    { key: 'bank_account_number', value: '0102-010203040506' },
-    { key: 'bank_account_title', value: 'PakServices Digital Technologies SMC-Pvt Ltd' },
-    { key: 'bank_iban', value: 'PK45MEZN0001020102030405' },
-    { key: 'bank_branch', value: 'Main Commercial Branch Karachi' },
+    { key: 'bank_account_number', value: '03417208670' },
+    { key: 'bank_account_title', value: 'Muhammad Zahid Nawaz' },
+    { key: 'bank_iban', value: '' },
+    { key: 'bank_branch', value: 'Raast / Mobile Linked Account' },
     { key: 'bank_qr', value: '' },
-    { key: 'bank_instructions', value: 'Transfer funds using your bank app via Raast ID, 1Link, or IBFT. Enter bank reference number and upload receipt.' },
+    { key: 'bank_instructions', value: 'Transfer funds using your bank app via Raast ID (03417208670 - Muhammad Zahid Nawaz), 1Link, or IBFT. Enter bank reference number and upload receipt.' },
     
-    // USDT Global & Networks (BEP20 & TRC20 independent)
-    { key: 'usdt_enabled', value: '1' },
-    { key: 'usdt_bep20_enabled', value: '1' },
-    { key: 'usdt_bep20_address', value: '0x88923a41b2c4e511796b4f74d06a92849b21f92e' },
-    { key: 'usdt_bep20_qr', value: '' },
-    { key: 'usdt_bep20_instructions', value: 'Transfer USDT only via BNB Smart Chain (BEP20). Funds sent on wrong networks cannot be recovered.' },
-    
-    { key: 'usdt_trc20_enabled', value: '1' },
-    { key: 'usdt_trc20_address', value: 'TXnp9zR8XqW3kmLgP7bK2m9vT5rQ1j8sF' },
-    { key: 'usdt_trc20_qr', value: '' },
-    { key: 'usdt_trc20_instructions', value: 'Transfer USDT only via TRON (TRC20) network. Ensure transaction is confirmed before submitting hash.' },
-    
-    { key: 'support_whatsapp', value: '+92 341 7208670' },
+    { key: 'support_whatsapp', value: '03417208670' },
     { key: 'support_telegram', value: '@PakServicesOfficial' },
     { key: 'support_email', value: 'support@pakservices.com' },
     { key: 'min_deposit_pkr', value: '100' }
@@ -784,6 +772,41 @@ export function ensureDefaultSettings() {
   const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const set of settingsList) {
     insertSetting.run(set.key, set.value);
+  }
+
+  // Safe one-time idempotent migration: raise existing service prices below 3000 to 3000+ (preserves all existing data)
+  const priceMigrationFlag = db.prepare("SELECT value FROM settings WHERE key = 'migration_prices_3000_plus_v1'").get() as { value: string } | undefined;
+  if (!priceMigrationFlag) {
+    db.prepare('UPDATE services SET rate_per_1000 = ROUND(rate_per_1000 + 3000, 2) WHERE rate_per_1000 < 3000').run();
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_prices_3000_plus_v1', '1')").run();
+  }
+
+  // Safe one-time idempotent migration: set deposit & contact details to 03417208670 / Muhammad Zahid Nawaz
+  const ownerMigrationFlag = db.prepare("SELECT value FROM settings WHERE key = 'migration_owner_contact_zahid_v1'").get() as { value: string } | undefined;
+  if (!ownerMigrationFlag) {
+    const upsertSetting = db.prepare(`
+      INSERT INTO settings (key, value) VALUES (?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value
+    `);
+    const ownerUpdates: Array<[string, string]> = [
+      ['easypaisa_number', '03417208670'],
+      ['easypaisa_title', 'Muhammad Zahid Nawaz'],
+      ['easypaisa_instructions', 'Send exact funds via Easypaisa App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 11-digit TID and upload your screenshot.'],
+      ['jazzcash_number', '03417208670'],
+      ['jazzcash_title', 'Muhammad Zahid Nawaz'],
+      ['jazzcash_instructions', 'Send exact funds via JazzCash App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 12-digit TID and upload your screenshot.'],
+      ['bank_account_number', '03417208670'],
+      ['bank_account_title', 'Muhammad Zahid Nawaz'],
+      ['bank_branch', 'Raast / Mobile Linked Account'],
+      ['bank_instructions', 'Transfer funds using your bank app via Raast ID (03417208670 - Muhammad Zahid Nawaz), 1Link, or IBFT. Enter bank reference number and upload receipt.'],
+      ['support_whatsapp', '03417208670'],
+      ['migration_owner_contact_zahid_v1', '1']
+    ];
+    for (const [k, v] of ownerUpdates) {
+      upsertSetting.run(k, v);
+    }
+    // Clear legacy fake placeholder IBAN only if unchanged
+    db.prepare("UPDATE settings SET value = '' WHERE key = 'bank_iban' AND value = 'PK45MEZN0001020102030405'").run();
   }
 
   // Seed announcements ONLY if empty

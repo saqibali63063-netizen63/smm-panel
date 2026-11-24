@@ -363,18 +363,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <div className="space-y-3 pt-2">
               <div className="flex items-center gap-3 p-3 rounded-lg bg-[#0c1426] border border-slate-800">
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <span className="text-xs font-semibold text-white">Easypaisa & JazzCash:</span>
-                <span className="text-xs text-slate-400">Instant mobile account transfer with zero fee</span>
+                <span className="text-xs font-semibold text-white">Easypaisa &amp; JazzCash:</span>
+                <span className="text-xs text-slate-400 font-mono">03417208670 — Muhammad Zahid Nawaz</span>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-lg bg-[#0c1426] border border-slate-800">
                 <div className="w-2.5 h-2.5 rounded-full bg-sky-400" />
-                <span className="text-xs font-semibold text-white">Meezan Bank & 1Link:</span>
-                <span className="text-xs text-slate-400">Direct IBAN transfer supported across all Pakistani banks</span>
+                <span className="text-xs font-semibold text-white">Bank Transfer / Raast:</span>
+                <span className="text-xs text-slate-400 font-mono">03417208670 — Muhammad Zahid Nawaz</span>
               </div>
               <div className="flex items-center gap-3 p-3 rounded-lg bg-[#0c1426] border border-slate-800">
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                <span className="text-xs font-semibold text-white">USDT Crypto (TRC20):</span>
-                <span className="text-xs text-slate-400">Low-fee cryptocurrency deposits for international resellers</span>
+                <span className="text-xs font-semibold text-white">24/7 Deposit Support:</span>
+                <span className="text-xs text-slate-400">Fast verification from all Pakistani banks &amp; digital wallets</span>
               </div>
             </div>
 

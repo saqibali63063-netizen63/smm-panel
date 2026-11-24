@@ -28,8 +28,8 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onNavigate }) => {
     },
     {
       category: 'Payments',
-      q: 'Are bank transfers and cryptocurrency (USDT) supported?',
-      a: 'Yes! We support 1Link bank transfers to Meezan Bank from any Pakistani bank (HBL, Alfalah, UBL, SadaPay, NayaPay). For international clients, we accept Tether USDT on TRC20 and BEP20 networks.'
+      q: 'Are Pakistani bank transfers (1Link / Raast) supported?',
+      a: 'Yes! We support 1Link, IBFT, and Raast bank transfers to Meezan Bank from any Pakistani bank or digital wallet (HBL, Alfalah, UBL, SadaPay, NayaPay).'
     },
     {
       category: 'Orders',

@@ -156,7 +156,6 @@ export const api = {
 
   submitPaymentRequest: (body: {
     method: string;
-    network?: string;
     amount: number;
     trx_id: string;
     sender_account?: string;
@@ -363,7 +362,7 @@ export const api = {
       }),
 
 
-    getPayments: (filters?: { status?: string; method?: string; network?: string } | string) => {
+    getPayments: (filters?: { status?: string; method?: string } | string) => {
       let query = '';
       if (typeof filters === 'string') {
         if (filters && filters !== 'all') query = `?status=${filters}`;
@@ -371,7 +370,6 @@ export const api = {
         const q = new URLSearchParams();
         if (filters.status && filters.status !== 'all') q.set('status', filters.status);
         if (filters.method && filters.method !== 'all') q.set('method', filters.method);
-        if (filters.network && filters.network !== 'all') q.set('network', filters.network);
         const str = q.toString();
         if (str) query = `?${str}`;
       }

@@ -907,7 +907,6 @@ adminRouter.post('/services/delete-all', (req: AuthRequest, res: Response) => {
 adminRouter.get('/payments', (req: AuthRequest, res: Response) => {
   const status = (req.query.status || 'all').toString();
   const method = (req.query.method || 'all').toString();
-  const network = (req.query.network || 'all').toString();
 
   let query = `
     SELECT p.*, u.username, u.email, u.balance as current_user_balance
@@ -925,11 +924,6 @@ adminRouter.get('/payments', (req: AuthRequest, res: Response) => {
   if (method && method !== 'all') {
     query += ` AND LOWER(p.method) = ?`;
     params.push(method.toLowerCase());
-  }
-
-  if (network && network !== 'all') {
-    query += ` AND LOWER(p.network) = ?`;
-    params.push(network.toLowerCase());
   }
 
   query += ` ORDER BY p.id DESC LIMIT 150`;
@@ -972,7 +966,7 @@ adminRouter.post('/payments/:id/process', (req: AuthRequest, res: Response) => {
 
       db.prepare('UPDATE users SET balance = ? WHERE id = ?').run(newBalance, user.id);
 
-      const methodLabel = paymentReq.network ? `${paymentReq.method} (${paymentReq.network})` : paymentReq.method;
+      const methodLabel = paymentReq.method;
 
       db.prepare(`
         INSERT INTO transactions (user_id, type, amount, balance_after, description, reference_id, created_at)

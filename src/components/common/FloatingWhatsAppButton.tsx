@@ -18,10 +18,10 @@ export const FloatingWhatsAppButton: React.FC = () => {
       >
         <div className="bg-[#0b1329] text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-2xl flex items-center gap-2 whitespace-nowrap">
           <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-          <span>WhatsApp Support</span>
+          <span>WhatsApp Support — Muhammad Zahid Nawaz</span>
         </div>
         <span className="text-[10px] text-slate-400 font-mono pr-1 mt-0.5 font-medium">
-          0341-7208670 • Online 24/7
+          03417208670 • Online 24/7
         </span>
       </div>
 

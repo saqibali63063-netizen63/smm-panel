@@ -34,7 +34,7 @@ export const TermsPage: React.FC<{ onNavigate: (view: string) => void }> = () =>
         <section className="space-y-2">
           <h2 className="text-base font-bold text-white">3. Payments, Deposits & Refunds</h2>
           <p>
-            All deposits made via Easypaisa, JazzCash, Bank Transfer, or USDT are final once credited to your account balance. Your balance can be used to purchase any services on our catalog at any time.
+            All deposits made via Easypaisa, JazzCash, or Bank Transfer are final once credited to your account balance. Your balance can be used to purchase any services on our catalog at any time.
           </p>
           <p>
             If an order is canceled or partially delivered due to a server disruption, the unfulfilled portion is automatically refunded back to your PakServices account balance. Balance refunds to personal bank accounts can be requested via support tickets subject to verification.

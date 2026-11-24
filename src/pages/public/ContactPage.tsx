@@ -80,8 +80,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
                   <MessageCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white">WhatsApp Helpline</div>
-                  <div className="text-[11px] text-slate-400 font-mono">+92 341 7208670</div>
+                  <div className="text-xs font-bold text-white">WhatsApp Helpline — Muhammad Zahid Nawaz</div>
+                  <div className="text-[11px] text-slate-400 font-mono">03417208670</div>
                 </div>
               </div>
               <a

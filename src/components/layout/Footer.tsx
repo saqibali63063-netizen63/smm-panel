@@ -85,15 +85,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <div className="space-y-2.5 text-xs text-slate-300 mb-4">
               <div className="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-800">
                 <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Easypaisa & JazzCash (Instant 2-min)</span>
+                <span>Easypaisa &amp; JazzCash: 03417208670 (Muhammad Zahid Nawaz)</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-800">
                 <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0" />
-                <span>Meezan Bank & All 1Link Online Transfer</span>
+                <span>Bank / Raast: 03417208670 (Muhammad Zahid Nawaz)</span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-800">
                 <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>USDT Tether (TRC20 / BEP20)</span>
+                <span>Raast, SadaPay &amp; NayaPay Supported</span>
               </div>
             </div>
             <div className="flex items-center gap-4 text-xs text-slate-500">
@@ -112,11 +112,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom bar */}
         <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            © {new Date().getFullYear()} PakServices Technologies. All rights reserved. SMM Panel Architecture.
+            © {new Date().getFullYear()} PakServices — Muhammad Zahid Nawaz. All rights reserved.
           </div>
           <div className="flex items-center gap-4 text-slate-400">
             <span className="flex items-center gap-1">
-              <Headphones className="w-3.5 h-3.5 text-sky-400" /> WhatsApp: +92 312 3456789
+              <Headphones className="w-3.5 h-3.5 text-sky-400" /> WhatsApp: 03417208670 (Muhammad Zahid Nawaz)
             </span>
             <span>·</span>
             <span>Telegram: @PakServicesOfficial</span>

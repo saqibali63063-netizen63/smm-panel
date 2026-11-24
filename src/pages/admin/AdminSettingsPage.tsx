@@ -355,10 +355,10 @@ export const AdminSettingsPage: React.FC<{ onNavigate: (view: string) => void }>
               </div>
             </div>
 
-            {/* Bank Transfer & USDT */}
+            {/* Bank Transfer */}
             <div className="p-6 rounded-xl border border-slate-800 bg-[#090f20] space-y-4">
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                1Link Bank &amp; USDT Settings
+                1Link Bank Transfer Settings
               </h3>
 
               <div className="space-y-3 text-xs">
@@ -389,16 +389,6 @@ export const AdminSettingsPage: React.FC<{ onNavigate: (view: string) => void }>
                     value={settings.bank_account_title || ''}
                     onChange={(e) => setSettings({ ...settings, bank_account_title: e.target.value })}
                     className="w-full bg-[#070b16] border border-slate-700 rounded-lg px-3 py-2 text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-400 mb-1">USDT TRC20 Address</label>
-                  <input
-                    type="text"
-                    value={settings.usdt_trc20_address || settings.usdt_address || ''}
-                    onChange={(e) => setSettings({ ...settings, usdt_trc20_address: e.target.value })}
-                    className="w-full bg-[#070b16] border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-xs"
                   />
                 </div>
               </div>

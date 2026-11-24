@@ -16,7 +16,6 @@ import {
   QrCode,
   Eye,
   Trash2,
-  Coins,
   Building2,
   AlertTriangle,
   X
@@ -30,7 +29,6 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
   const { user, refreshUser } = useAuth();
   const [methods, setMethods] = useState<Record<string, string>>({});
   const [selectedMethod, setSelectedMethod] = useState<string>('');
-  const [selectedNetwork, setSelectedNetwork] = useState<'BEP20' | 'TRC20'>('BEP20');
   
   const [amount, setAmount] = useState<number>(500);
   const [trxId, setTrxId] = useState('');
@@ -55,9 +53,6 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
       const epAvailable = data.easypaisa_enabled !== '0' && !!data.easypaisa_number?.trim();
       const jcAvailable = data.jazzcash_enabled !== '0' && !!data.jazzcash_number?.trim();
       const bankAvailable = data.bank_enabled !== '0' && !!data.bank_account_number?.trim();
-      const bep20Avail = data.usdt_enabled !== '0' && data.usdt_bep20_enabled !== '0' && !!data.usdt_bep20_address?.trim();
-      const trc20Avail = data.usdt_enabled !== '0' && data.usdt_trc20_enabled !== '0' && !!data.usdt_trc20_address?.trim();
-      const usdtAvailable = data.usdt_enabled !== '0' && (bep20Avail || trc20Avail);
 
       if (epAvailable) {
         setSelectedMethod('Easypaisa');
@@ -65,16 +60,6 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
         setSelectedMethod('JazzCash');
       } else if (bankAvailable) {
         setSelectedMethod('Bank Transfer');
-      } else if (usdtAvailable) {
-        setSelectedMethod('USDT');
-        if (bep20Avail) setSelectedNetwork('BEP20');
-        else if (trc20Avail) setSelectedNetwork('TRC20');
-      }
-
-      if (bep20Avail) {
-        setSelectedNetwork('BEP20');
-      } else if (trc20Avail) {
-        setSelectedNetwork('TRC20');
       }
     });
     fetchHistory();
@@ -84,22 +69,8 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
   const isEasypaisaAvailable = methods.easypaisa_enabled !== '0' && !!methods.easypaisa_number?.trim();
   const isJazzCashAvailable = methods.jazzcash_enabled !== '0' && !!methods.jazzcash_number?.trim();
   const isBankAvailable = methods.bank_enabled !== '0' && !!methods.bank_account_number?.trim();
-  
-  const isBep20Configured = methods.usdt_enabled !== '0' && methods.usdt_bep20_enabled !== '0' && !!methods.usdt_bep20_address?.trim();
-  const isTrc20Configured = methods.usdt_enabled !== '0' && methods.usdt_trc20_enabled !== '0' && !!methods.usdt_trc20_address?.trim();
-  const isUsdtAvailable = methods.usdt_enabled !== '0' && (isBep20Configured || isTrc20Configured);
 
-  // If both or only one network is configured
-  const hasBothNetworks = isBep20Configured && isTrc20Configured;
-  const activeUsdtNetwork = hasBothNetworks
-    ? selectedNetwork
-    : isBep20Configured
-    ? 'BEP20'
-    : 'TRC20';
-
-  const usdRate = parseFloat(methods.usd_pkr_rate || '280.0');
   const minDepositPkr = parseFloat(methods.min_deposit_pkr || '100');
-  const approxUsd = (amount / usdRate).toFixed(2);
 
   const copyToClipboard = (text: string, keyName: string) => {
     if (!text) return;
@@ -138,7 +109,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
     }
 
     if (!trxId.trim()) {
-      setStatus({ type: 'error', text: 'Transaction ID / Hash (TRX ID) is required.' });
+      setStatus({ type: 'error', text: 'Transaction ID (TRX ID) is required.' });
       return;
     }
 
@@ -153,7 +124,6 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
     try {
       const res = await api.submitPaymentRequest({
         method: selectedMethod,
-        network: selectedMethod === 'USDT' ? activeUsdtNetwork : undefined,
         amount,
         trx_id: trxId.trim(),
         sender_account: senderAccount.trim() || undefined,
@@ -195,13 +165,6 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
       icon: Building2,
       accent: 'sky'
     }] : []),
-    ...(isUsdtAvailable ? [{
-      id: 'USDT',
-      label: 'USDT Crypto',
-      subtitle: hasBothNetworks ? 'BEP20 & TRC20' : `${activeUsdtNetwork} Network`,
-      icon: Coins,
-      accent: 'purple'
-    }] : []),
   ];
 
   return (
@@ -214,7 +177,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
         </div>
         <h1 className="text-2xl font-bold text-white">Add Funds to Account</h1>
         <p className="text-xs text-slate-400 mt-1">
-          Deposit PKR via Pakistani mobile wallets, 1Link Raast bank transfer, or USDT on independent BEP20/TRC20 networks.
+          Deposit PKR via Easypaisa, JazzCash, or 1Link / Raast bank transfer.
         </p>
       </div>
 
@@ -244,7 +207,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {availableMethodsList.map(m => {
             const isSelected = selectedMethod === m.id;
             const IconComponent = m.icon;
@@ -289,9 +252,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Wallet className="w-4 h-4 text-emerald-400" />
-                <span>
-                  {selectedMethod === 'USDT' ? `USDT (${activeUsdtNetwork})` : selectedMethod} Details
-                </span>
+                <span>{selectedMethod} Details</span>
               </h3>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 Official Account
@@ -321,7 +282,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
                 <div className="p-3.5 rounded-xl bg-[#070b16] border border-slate-800 space-y-1">
                   <span className="text-slate-400 block text-[11px]">Account Holder Title</span>
                   <span className="font-semibold text-white block text-sm">
-                    {methods.easypaisa_title || 'PakServices / Muhammad Ali'}
+                    {methods.easypaisa_title || 'Muhammad Zahid Nawaz'}
                   </span>
                 </div>
 
@@ -384,7 +345,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
                 <div className="p-3.5 rounded-xl bg-[#070b16] border border-slate-800 space-y-1">
                   <span className="text-slate-400 block text-[11px]">Account Holder Title</span>
                   <span className="font-semibold text-white block text-sm">
-                    {methods.jazzcash_title || 'PakServices / Muhammad Ali'}
+                    {methods.jazzcash_title || 'Muhammad Zahid Nawaz'}
                   </span>
                 </div>
 
@@ -437,7 +398,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
                 <div className="p-3.5 rounded-xl bg-[#070b16] border border-slate-800 space-y-1">
                   <span className="text-slate-400 block text-[11px]">Account Title</span>
                   <span className="font-semibold text-white block text-xs">
-                    {methods.bank_account_title || 'PakServices Digital Technologies SMC-Pvt Ltd'}
+                    {methods.bank_account_title || 'Muhammad Zahid Nawaz'}
                   </span>
                 </div>
 
@@ -516,152 +477,6 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
               </div>
             )}
 
-            {/* ------------------------------------------------------------------ */}
-            {/* USDT DETAILS (SEPARATE INDEPENDENT NETWORKS) */}
-            {/* ------------------------------------------------------------------ */}
-            {selectedMethod === 'USDT' && (
-              <div className="space-y-4 text-xs">
-                
-                {/* Independent Network Switcher if both networks configured */}
-                {hasBothNetworks && (
-                  <div className="space-y-2">
-                    <label className="block text-slate-300 font-semibold text-[11px]">
-                      Select Transfer Network:
-                    </label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedNetwork('BEP20')}
-                        className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer font-bold ${
-                          activeUsdtNetwork === 'BEP20'
-                            ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-md ring-1 ring-amber-400/40'
-                            : 'bg-[#070b16] border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
-                        }`}
-                      >
-                        <div className="text-xs">BNB Smart Chain</div>
-                        <div className="text-[10px] font-mono opacity-80">BEP20 (Low Fees)</div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedNetwork('TRC20')}
-                        className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer font-bold ${
-                          activeUsdtNetwork === 'TRC20'
-                            ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-md ring-1 ring-cyan-400/40'
-                            : 'bg-[#070b16] border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
-                        }`}
-                      >
-                        <div className="text-xs">TRON Network</div>
-                        <div className="text-[10px] font-mono opacity-80">TRC20 (Fast)</div>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* If only BEP20 or TRC20 configured */}
-                {!hasBothNetworks && (
-                  <div className="p-2.5 rounded-xl bg-purple-950/40 border border-purple-800/60 text-purple-200 text-xs flex items-center gap-2">
-                    <Coins className="w-4 h-4 text-purple-400 shrink-0" />
-                    <span>
-                      Active Network: <strong>{activeUsdtNetwork === 'BEP20' ? 'BNB Smart Chain (BEP20)' : 'TRON (TRC20)'}</strong>
-                    </span>
-                  </div>
-                )}
-
-                {/* Active Network Warning */}
-                <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-800/80 text-amber-200 text-[11px] flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <p className="leading-relaxed">
-                    <strong>Critical Warning:</strong> Send USDT only via <strong>{activeUsdtNetwork}</strong> network. Sending via any other network will cause irreversible loss of funds.
-                  </p>
-                </div>
-
-                {/* Wallet Address Box */}
-                <div className="p-3.5 rounded-xl bg-[#070b16] border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400 text-[11px]">
-                      Deposit Wallet Address ({activeUsdtNetwork}):
-                    </span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded font-mono ${
-                      activeUsdtNetwork === 'BEP20'
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                        : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
-                    }`}>
-                      {activeUsdtNetwork}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between font-mono font-bold text-sky-400 text-xs break-all bg-black/40 p-2.5 rounded-lg border border-slate-800">
-                    <span>
-                      {activeUsdtNetwork === 'BEP20'
-                        ? methods.usdt_bep20_address
-                        : methods.usdt_trc20_address}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard(
-                        activeUsdtNetwork === 'BEP20'
-                          ? (methods.usdt_bep20_address || '')
-                          : (methods.usdt_trc20_address || ''),
-                        'usdt_addr'
-                      )}
-                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 hover:text-white transition-colors shrink-0 ml-2 cursor-pointer"
-                      title="Copy Address"
-                    >
-                      {copiedKey === 'usdt_addr' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* QR Code if uploaded for this network */}
-                {((activeUsdtNetwork === 'BEP20' && methods.usdt_bep20_qr) ||
-                  (activeUsdtNetwork === 'TRC20' && methods.usdt_trc20_qr)) && (
-                  <div className="p-3.5 rounded-xl bg-[#070b16] border border-slate-800 space-y-2 text-center">
-                    <span className="text-[11px] font-semibold text-slate-300 block">
-                      Scan USDT {activeUsdtNetwork} QR Code:
-                    </span>
-                    <div 
-                      onClick={() => setEnlargedQrModal({
-                        title: `USDT ${activeUsdtNetwork} QR Code`,
-                        image: activeUsdtNetwork === 'BEP20' ? methods.usdt_bep20_qr : methods.usdt_trc20_qr
-                      })}
-                      className="inline-block p-2 bg-white rounded-xl shadow-md cursor-pointer hover:opacity-90 transition-opacity"
-                      title="Click to view full size"
-                    >
-                      <img
-                        src={activeUsdtNetwork === 'BEP20' ? methods.usdt_bep20_qr : methods.usdt_trc20_qr}
-                        alt={`USDT ${activeUsdtNetwork} QR`}
-                        className="w-36 h-36 object-contain mx-auto"
-                      />
-                      <span className="text-[10px] text-slate-600 block mt-1 font-medium flex items-center justify-center gap-1">
-                        <Eye className="w-3 h-3" /> Click to enlarge
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Network Specific Instructions */}
-                <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 text-[11px] text-slate-300 space-y-1">
-                  <div className="font-bold text-purple-400 flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 shrink-0" />
-                    <span>Instructions ({activeUsdtNetwork}):</span>
-                  </div>
-                  <p className="leading-relaxed opacity-95">
-                    {activeUsdtNetwork === 'BEP20'
-                      ? (methods.usdt_bep20_instructions || 'Transfer USDT only via BNB Smart Chain (BEP20). Wrong network will result in permanent loss.')
-                      : (methods.usdt_trc20_instructions || 'Transfer USDT only via TRON (TRC20) network. Ensure transaction is confirmed before submitting hash.')}
-                  </p>
-                </div>
-
-                {/* Conversion Rate Helper */}
-                <div className="p-3 rounded-lg bg-[#070b16] border border-slate-800 text-[11px] flex items-center justify-between">
-                  <span className="text-slate-400">Exchange Rate:</span>
-                  <span className="font-mono text-emerald-400 font-bold">1 USD = {usdRate.toFixed(2)} PKR</span>
-                </div>
-
-              </div>
-            )}
-
             {/* Verification Guarantee Footer */}
             <div className="p-3.5 rounded-xl bg-[#0c1428] border border-slate-800 text-[11px] text-slate-300 space-y-1">
               <div className="font-semibold text-emerald-400 flex items-center gap-1.5">
@@ -683,13 +498,13 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
                 Submit Deposit Request
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Please enter transaction details for: <strong className="text-white">{selectedMethod}{selectedMethod === 'USDT' ? ` (${activeUsdtNetwork})` : ''}</strong>
+                Please enter transaction details for: <strong className="text-white">{selectedMethod}</strong>
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               
-              {/* Amount input & Live Currency Calculator */}
+              {/* Amount input & TRX ID */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
@@ -709,23 +524,18 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
                     placeholder={`e.g. ${minDepositPkr}`}
                     className="w-full bg-[#070b16] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono text-sm focus:outline-none focus:border-sky-500"
                   />
-                  {selectedMethod === 'USDT' && (
-                    <span className="text-[11px] text-emerald-400 mt-1 block font-mono">
-                      ≈ ${approxUsd} USDT (@ Rs {usdRate}/USD)
-                    </span>
-                  )}
                 </div>
 
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1.5">
-                    {selectedMethod === 'USDT' ? 'Transaction Hash (TxID) *' : 'Transaction ID (TRX / TID) *'}
+                    Transaction ID (TRX / TID) *
                   </label>
                   <input
                     type="text"
                     required
                     value={trxId}
                     onChange={(e) => setTrxId(e.target.value)}
-                    placeholder={selectedMethod === 'USDT' ? 'e.g. 0x8a92b... or 7f3b4...' : 'e.g. 02938172651'}
+                    placeholder="e.g. 02938172651"
                     className="w-full bg-[#070b16] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-sky-500"
                   />
                 </div>
@@ -734,7 +544,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
               {/* Sender Account */}
               <div>
                 <label className="block text-slate-300 font-semibold mb-1.5">
-                  Your Sender Account / Number / Wallet (Optional)
+                  Your Sender Account / Mobile Number (Optional)
                 </label>
                 <input
                   type="text"
@@ -826,9 +636,9 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
               <tr>
                 <th className="py-3 px-4">Req ID</th>
                 <th className="py-3 px-4">Date & Time</th>
-                <th className="py-3 px-4">Method & Network</th>
+                <th className="py-3 px-4">Method</th>
                 <th className="py-3 px-4">Amount</th>
-                <th className="py-3 px-4">TRX ID / Hash</th>
+                <th className="py-3 px-4">TRX ID</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Remarks</th>
               </tr>
@@ -848,18 +658,7 @@ export const AddFundsPage: React.FC<AddFundsPageProps> = ({ onNavigate }) => {
                       {new Date(p.created_at).toLocaleString()}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-white">{p.method}</span>
-                        {p.network && (
-                          <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                            p.network.toUpperCase() === 'BEP20'
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                              : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                          }`}>
-                            {p.network}
-                          </span>
-                        )}
-                      </div>
+                      <span className="font-semibold text-white">{p.method}</span>
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-emerald-400 tabular-nums">
                       Rs {p.amount.toFixed(2)}

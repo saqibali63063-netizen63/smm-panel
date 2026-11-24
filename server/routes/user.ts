@@ -636,8 +636,7 @@ userRouter.get('/payments/methods', (req: Request, res: Response) => {
     WHERE key LIKE 'easypaisa_%'
        OR key LIKE 'jazzcash_%'
        OR key LIKE 'bank_%'
-       OR key LIKE 'usdt_%'
-       OR key IN ('usd_pkr_rate', 'min_deposit_pkr', 'site_name', 'currency_code')
+       OR key IN ('min_deposit_pkr', 'site_name', 'currency_code')
   `).all() as any[];
 
   const config: Record<string, string> = {};
@@ -662,17 +661,18 @@ userRouter.get('/payments/requests', requireAuth, (req: AuthRequest, res: Respon
 // Submit manual deposit request
 userRouter.post('/payments/requests', requireAuth, (req: AuthRequest, res: Response) => {
   const userId = req.user!.id;
-  const { method, network, amount, trx_id, sender_account, screenshot_url } = req.body;
+  const { method, amount, trx_id, sender_account, screenshot_url } = req.body;
 
   const amt = parseFloat(amount);
   const cleanTrx = (trx_id || '').trim();
+  const allowedMethods = ['Easypaisa', 'JazzCash', 'Bank Transfer'];
 
   if (!method || isNaN(amt) || amt <= 0 || !cleanTrx) {
     return res.status(400).json({ error: 'Payment method, amount, and Transaction ID (TRX ID) are required.' });
   }
 
-  if (method === 'USDT' && !network) {
-    return res.status(400).json({ error: 'Please specify the USDT network (BEP20 or TRC20).' });
+  if (!allowedMethods.includes(String(method))) {
+    return res.status(400).json({ error: 'Unsupported payment method. Please use Easypaisa, JazzCash, or Bank Transfer.' });
   }
 
   // Check minimum deposit
@@ -692,8 +692,8 @@ userRouter.post('/payments/requests', requireAuth, (req: AuthRequest, res: Respo
   try {
     const result = db.prepare(`
       INSERT INTO payment_requests (user_id, method, network, amount, trx_id, sender_account, screenshot_url, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
-    `).run(userId, method, network || null, amt, cleanTrx, sender_account || '', screenshot_url || '', now);
+      VALUES (?, ?, NULL, ?, ?, ?, ?, 'pending', ?)
+    `).run(userId, method, amt, cleanTrx, sender_account || '', screenshot_url || '', now);
 
     return res.status(201).json({
       success: true,

@@ -91,8 +91,7 @@ export interface PaymentRequest {
   username?: string;
   email?: string;
   current_user_balance?: number;
-  method: 'Easypaisa' | 'JazzCash' | 'Bank Transfer' | 'USDT' | string;
-  network?: string;
+  method: 'Easypaisa' | 'JazzCash' | 'Bank Transfer' | string;
   amount: number;
   trx_id: string;
   sender_account?: string;
@@ -128,20 +127,7 @@ export interface PaymentMethodsConfig {
   bank_qr?: string;
   bank_instructions?: string;
 
-  // USDT Independent Networks
-  usdt_enabled?: string;
-  usdt_bep20_enabled?: string;
-  usdt_bep20_address?: string;
-  usdt_bep20_qr?: string;
-  usdt_bep20_instructions?: string;
-
-  usdt_trc20_enabled?: string;
-  usdt_trc20_address?: string;
-  usdt_trc20_qr?: string;
-  usdt_trc20_instructions?: string;
-
-  // Rates
-  usd_pkr_rate?: string;
+  // Limits
   min_deposit_pkr?: string;
   currency_code?: string;
 }

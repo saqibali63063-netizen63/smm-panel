@@ -28,7 +28,6 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
   const [payments, setPayments] = useState<PaymentRequest[]>([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [methodFilter, setMethodFilter] = useState('all');
-  const [networkFilter, setNetworkFilter] = useState('all');
   const [copiedTrx, setCopiedTrx] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedScreenshot, setSelectedScreenshot] = useState<string | null>(null);
@@ -44,8 +43,7 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
     setLoading(true);
     api.admin.getPayments({
       status: statusFilter,
-      method: methodFilter,
-      network: networkFilter
+      method: methodFilter
     })
       .then(res => setPayments(res.payments))
       .catch(err => {
@@ -56,7 +54,7 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
 
   useEffect(() => {
     fetchPayments();
-  }, [statusFilter, methodFilter, networkFilter]);
+  }, [statusFilter, methodFilter]);
 
   const copyTrxId = (trx: string) => {
     navigator.clipboard.writeText(trx);
@@ -65,14 +63,13 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
   };
 
   const handleOpenApproveModal = (p: PaymentRequest) => {
-    const methodStr = p.network ? `${p.method} (${p.network})` : p.method;
     setProcessModal({
       id: p.id,
       action: 'approve',
       amount: p.amount,
       username: p.username || 'User',
       trx_id: p.trx_id,
-      method: methodStr
+      method: p.method
     });
     setAdminNote('Payment verified and approved by Administrator.');
   };
@@ -167,18 +164,6 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
             <option value="easypaisa">Easypaisa</option>
             <option value="jazzcash">JazzCash</option>
             <option value="bank transfer">Bank Transfer</option>
-            <option value="usdt">USDT</option>
-          </select>
-
-          {/* Network Filter Dropdown */}
-          <select
-            value={networkFilter}
-            onChange={(e) => setNetworkFilter(e.target.value)}
-            className="bg-[#090f20] border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 cursor-pointer"
-          >
-            <option value="all">All Networks</option>
-            <option value="bep20">BEP20 (BSC)</option>
-            <option value="trc20">TRC20 (TRON)</option>
           </select>
         </div>
       </div>
@@ -207,9 +192,9 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
               <tr>
                 <th className="py-3 px-4">Req ID</th>
                 <th className="py-3 px-4">Client</th>
-                <th className="py-3 px-4">Method & Network</th>
+                <th className="py-3 px-4">Method</th>
                 <th className="py-3 px-4">Amount</th>
-                <th className="py-3 px-4">TRX ID / Hash</th>
+                <th className="py-3 px-4">TRX ID</th>
                 <th className="py-3 px-4">Sender Account</th>
                 <th className="py-3 px-4">Receipt Proof</th>
                 <th className="py-3 px-4">Status</th>
@@ -238,18 +223,7 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
                       <div className="text-[11px] text-slate-400 font-mono">Current: Rs {p.current_user_balance?.toFixed(2)}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-white">{p.method}</span>
-                        {p.network && (
-                          <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                            p.network.toUpperCase() === 'BEP20'
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                              : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
-                          }`}>
-                            {p.network}
-                          </span>
-                        )}
-                      </div>
+                      <span className="font-semibold text-white">{p.method}</span>
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-emerald-400 tabular-nums">
                       Rs {p.amount.toFixed(2)}
