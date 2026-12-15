@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
+import { AdminReceiptModal, type ReceiptModalData } from '../../components/admin/AdminReceiptModal.tsx';
 
 interface AdminDashboardProps {
   onNavigate: (view: string) => void;
@@ -31,6 +32,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
     recent_payments: PaymentRequest[];
   } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeReceipt, setActiveReceipt] = useState<ReceiptModalData | null>(null);
 
   useEffect(() => {
     api.admin.getOverview()
@@ -141,11 +143,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
           <div className="p-4 border-b border-slate-800 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white">Pending & Recent Deposits</h3>
-              <p className="text-xs text-slate-400">Easypaisa & JazzCash queue</p>
+              <p className="text-xs text-slate-400">Click any deposit to view receipt</p>
             </div>
             <button
               onClick={() => onNavigate('admin-payments')}
-              className="text-xs text-sky-400 hover:text-sky-300 font-semibold"
+              className="text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
             >
               Manage Payments
             </button>
@@ -164,10 +166,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-200">
                 {overview?.recent_payments.slice(0, 5).map(p => (
-                  <tr key={p.id} className="hover:bg-slate-800/40">
+                  <tr
+                    key={p.id}
+                    onClick={() => setActiveReceipt({ type: 'deposit', payment: p })}
+                    className="hover:bg-slate-800/50 transition-colors cursor-pointer"
+                    title="Click to open deposit receipt"
+                  >
                     <td className="py-2.5 px-3 font-semibold text-white">{p.username}</td>
                     <td className="py-2.5 px-3 text-slate-300">{p.method}</td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-emerald-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-emerald-400 tabular-nums">
                       Rs {p.amount.toFixed(2)}
                     </td>
                     <td className="py-2.5 px-3 font-mono text-slate-400">{p.trx_id}</td>
@@ -190,11 +197,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
           <div className="p-4 border-b border-slate-800 flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-white">Latest Client Orders</h3>
-              <p className="text-xs text-slate-400">Real-time system feed</p>
+              <p className="text-xs text-slate-400">Click any order to view receipt</p>
             </div>
             <button
               onClick={() => onNavigate('admin-orders')}
-              className="text-xs text-sky-400 hover:text-sky-300 font-semibold"
+              className="text-xs text-sky-400 hover:text-sky-300 font-semibold cursor-pointer"
             >
               Manage Orders
             </button>
@@ -213,11 +220,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-200">
                 {overview?.recent_orders.slice(0, 5).map(o => (
-                  <tr key={o.id} className="hover:bg-slate-800/40">
+                  <tr
+                    key={o.id}
+                    onClick={() => setActiveReceipt({ type: 'order', order: o })}
+                    className="hover:bg-slate-800/50 transition-colors cursor-pointer"
+                    title="Click to open order receipt"
+                  >
                     <td className="py-2.5 px-3 font-mono text-slate-400">#{o.id}</td>
                     <td className="py-2.5 px-3 font-semibold text-white">{o.username}</td>
                     <td className="py-2.5 px-3 max-w-[150px] truncate text-slate-300">{o.service_name}</td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-emerald-400">
+                    <td className="py-2.5 px-3 font-mono font-bold text-emerald-400 tabular-nums">
                       Rs {o.charge.toFixed(2)}
                     </td>
                     <td className="py-2.5 px-3">
@@ -235,6 +247,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate }) =>
         </div>
 
       </div>
+
+      {/* Digital Receipt Modal for Deposits & Orders */}
+      <AdminReceiptModal
+        receipt={activeReceipt}
+        onClose={() => setActiveReceipt(null)}
+      />
 
     </div>
   );

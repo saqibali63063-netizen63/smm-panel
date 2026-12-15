@@ -53,6 +53,7 @@ export interface Order {
   category_name?: string;
   username?: string;
   email?: string;
+  phone?: string | null;
   link: string;
   delivery_contact?: string | null;
   quantity: number;
@@ -91,6 +92,7 @@ export interface PaymentRequest {
   user_id: number;
   username?: string;
   email?: string;
+  phone?: string | null;
   current_user_balance?: number;
   method: 'Easypaisa' | 'JazzCash' | 'Bank Transfer' | string;
   amount: number;

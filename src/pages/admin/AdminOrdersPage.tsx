@@ -18,6 +18,7 @@ import {
   validateSimDetailsInput,
   validateDeliveryContact
 } from '../../lib/simDetails.ts';
+import { AdminReceiptModal, ReceiptActionBadge } from '../../components/admin/AdminReceiptModal.tsx';
 
 export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> = ({ onNavigate }) => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -52,6 +53,7 @@ export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> =
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
 
   const handleCopy = (key: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -315,7 +317,12 @@ export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> =
                 </tr>
               ) : (
                 orders.map(o => (
-                  <tr key={o.id} className="hover:bg-slate-800/40 transition-colors">
+                  <tr
+                    key={o.id}
+                    onClick={() => setReceiptOrder(o)}
+                    className="hover:bg-slate-800/50 transition-colors cursor-pointer"
+                    title="Click to open order receipt"
+                  >
                     <td className="py-3 px-4 font-mono font-medium text-slate-400">#{o.id}</td>
                     <td className="py-3 px-4">
                       <span className="font-semibold text-white">{o.username}</span>
@@ -331,13 +338,22 @@ export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> =
                               {o.link}
                             </span>
                           ) : (
-                            <a href={o.link} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline truncate">
+                            <a
+                              href={o.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-sky-400 hover:underline truncate"
+                            >
                               {o.link}
                             </a>
                           )}
                           <button
                             type="button"
-                            onClick={() => handleCopy(`${o.id}-target`, o.link)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopy(`${o.id}-target`, o.link);
+                            }}
                             className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white shrink-0"
                             title="Copy Service Target"
                           >
@@ -353,7 +369,10 @@ export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> =
                             </span>
                             <button
                               type="button"
-                              onClick={() => handleCopy(`${o.id}-delivery`, o.delivery_contact!)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleCopy(`${o.id}-delivery`, o.delivery_contact!);
+                              }}
                               className="p-0.5 rounded hover:bg-slate-800 text-slate-400 hover:text-white shrink-0"
                               title="Copy Delivery Contact"
                             >
@@ -384,13 +403,25 @@ export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> =
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <button
-                        onClick={() => handleOpenEdit(o)}
-                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-400 text-[11px] font-medium flex items-center gap-1 ml-auto cursor-pointer"
-                      >
-                        <Edit2 className="w-3 h-3" />
-                        <span>Update</span>
-                      </button>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <ReceiptActionBadge
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setReceiptOrder(o);
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenEdit(o);
+                          }}
+                          className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-400 text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit2 className="w-3 h-3" />
+                          <span>Update</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -717,6 +748,12 @@ export const AdminOrdersPage: React.FC<{ onNavigate: (view: string) => void }> =
           </div>
         </div>
       )}
+
+      {/* Digital Order Receipt Modal */}
+      <AdminReceiptModal
+        receipt={receiptOrder ? { type: 'order', order: receiptOrder } : null}
+        onClose={() => setReceiptOrder(null)}
+      />
 
     </div>
   );

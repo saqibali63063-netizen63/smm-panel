@@ -56,7 +56,9 @@ adminRouter.get('/overview', (req: AuthRequest, res: Response) => {
 
   // Recent 5 orders
   const recentOrders = db.prepare(`
-    SELECT o.id, o.charge, o.quantity, o.status, o.created_at, o.link, u.username,
+    SELECT o.id, o.user_id, o.service_id, o.charge, o.quantity, o.start_count, o.remains,
+           o.status, o.mode, o.created_at, o.updated_at, o.link, o.delivery_contact,
+           u.username, u.email, u.phone,
            COALESCE(s.name, 'Service #' || o.service_id) as service_name,
            COALESCE(c.name, 'General') as category_name
     FROM orders o
@@ -68,7 +70,7 @@ adminRouter.get('/overview', (req: AuthRequest, res: Response) => {
 
   // Recent 5 payments
   const recentPayments = db.prepare(`
-    SELECT p.*, u.username
+    SELECT p.*, u.username, u.email, u.phone, u.balance as current_user_balance
     FROM payment_requests p
     JOIN users u ON p.user_id = u.id
     ORDER BY p.id DESC LIMIT 6
@@ -189,7 +191,7 @@ adminRouter.get('/orders', (req: AuthRequest, res: Response) => {
   const search = (req.query.search || '').toString().trim().toLowerCase();
 
   let query = `
-    SELECT o.*, u.username, u.email, 
+    SELECT o.*, u.username, u.email, u.phone,
            COALESCE(s.name, 'Service #' || o.service_id) as service_name, 
            s.category_id as category_id,
            COALESCE(c.name, 'General') as category_name
@@ -909,7 +911,7 @@ adminRouter.get('/payments', (req: AuthRequest, res: Response) => {
   const method = (req.query.method || 'all').toString();
 
   let query = `
-    SELECT p.*, u.username, u.email, u.balance as current_user_balance
+    SELECT p.*, u.username, u.email, u.phone, u.balance as current_user_balance
     FROM payment_requests p
     JOIN users u ON p.user_id = u.id
     WHERE 1=1

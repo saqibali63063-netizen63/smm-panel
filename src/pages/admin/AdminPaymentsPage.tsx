@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   Copy
 } from 'lucide-react';
+import { AdminReceiptModal, ReceiptActionBadge } from '../../components/admin/AdminReceiptModal.tsx';
 
 interface ProcessModalState {
   id: number;
@@ -38,6 +39,7 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
   const [processModal, setProcessModal] = useState<ProcessModalState | null>(null);
   const [adminNote, setAdminNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [receiptPayment, setReceiptPayment] = useState<PaymentRequest | null>(null);
 
   const fetchPayments = () => {
     setLoading(true);
@@ -216,7 +218,12 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
                 </tr>
               ) : (
                 payments.map(p => (
-                  <tr key={p.id} className="hover:bg-slate-800/40 transition-colors">
+                  <tr
+                    key={p.id}
+                    onClick={() => setReceiptPayment(p)}
+                    className="hover:bg-slate-800/50 transition-colors cursor-pointer"
+                    title="Click to open deposit receipt"
+                  >
                     <td className="py-3 px-4 font-mono font-medium text-slate-400">#{p.id}</td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-white">{p.username}</div>
@@ -233,7 +240,10 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
                         <span className="truncate max-w-[140px]" title={p.trx_id}>{p.trx_id}</span>
                         <button
                           type="button"
-                          onClick={() => copyTrxId(p.trx_id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyTrxId(p.trx_id);
+                          }}
                           className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer"
                           title="Copy Transaction ID"
                         >
@@ -246,7 +256,10 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
                       {p.screenshot_url ? (
                         <button
                           type="button"
-                          onClick={() => setSelectedScreenshot(p.screenshot_url || null)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedScreenshot(p.screenshot_url || null);
+                          }}
                           className="flex items-center gap-2 p-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
                         >
                           <img
@@ -265,36 +278,48 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
                         p.status === 'approved'
                           ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
                           : p.status === 'pending'
-                          ? 'bg-amber-950 text-amber-300 border border-amber-800 animate-pulse'
+                          ? 'bg-amber-950 text-amber-300 border border-amber-800'
                           : 'bg-rose-950 text-rose-300 border border-rose-800'
                       }`}>
                         {p.status}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right whitespace-nowrap">
-                      {p.status === 'pending' ? (
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenApproveModal(p)}
-                            disabled={processingId === p.id}
-                            className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] flex items-center gap-1 shadow-sm transition-all hover:scale-102 cursor-pointer"
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Approve & Credit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenRejectModal(p)}
-                            disabled={processingId === p.id}
-                            className="px-2.5 py-1.5 rounded bg-rose-950/70 text-rose-300 hover:bg-rose-900 border border-rose-800 text-[11px] font-medium transition-colors cursor-pointer"
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-slate-500 text-[11px] font-medium">Processed</span>
-                      )}
+                      <div className="flex items-center justify-end gap-1.5">
+                        <ReceiptActionBadge
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setReceiptPayment(p);
+                          }}
+                        />
+                        {p.status === 'pending' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenApproveModal(p);
+                              }}
+                              disabled={processingId === p.id}
+                              className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Approve</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenRejectModal(p);
+                              }}
+                              disabled={processingId === p.id}
+                              className="px-2.5 py-1.5 rounded bg-rose-950/70 text-rose-300 hover:bg-rose-900 border border-rose-800 text-[11px] font-medium transition-colors cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -463,6 +488,12 @@ export const AdminPaymentsPage: React.FC<{ onNavigate: (view: string) => void }>
           </div>
         </div>
       )}
+
+      {/* Digital Deposit Receipt Modal */}
+      <AdminReceiptModal
+        receipt={receiptPayment ? { type: 'deposit', payment: receiptPayment } : null}
+        onClose={() => setReceiptPayment(null)}
+      />
 
     </div>
   );
