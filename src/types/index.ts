@@ -3,6 +3,7 @@ export type ThemeMode = 'midnight' | 'crystal' | 'neon';
 export interface User {
   id: number;
   email: string;
+  phone?: string | null;
   username: string;
   role: 'admin' | 'user';
   balance: number;

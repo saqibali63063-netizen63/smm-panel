@@ -104,11 +104,13 @@ export const ProfileSettingsPage: React.FC<{ onNavigate: (view: string) => void 
             </div>
 
             <div>
-              <label className="block text-slate-400 mb-1">Email Address</label>
+              <label className="block text-slate-400 mb-1">
+                {user?.phone || (user?.email && !user.email.includes('@')) ? 'Phone Number' : 'Email Address'}
+              </label>
               <input
                 type="text"
                 readOnly
-                value={user?.email || ''}
+                value={user?.phone || user?.email || ''}
                 className="w-full bg-[#070b16] border border-slate-700/60 rounded-lg px-3 py-2 text-slate-300 font-mono"
               />
             </div>

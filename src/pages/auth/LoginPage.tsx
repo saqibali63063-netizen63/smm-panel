@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext.tsx';
-import { Zap, Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Zap, Lock, User as UserIcon, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 interface LoginPageProps {
   onNavigate: (view: string) => void;
@@ -17,7 +17,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailOrUsername || !password) {
-      setError('Please provide your username/email and password.');
+      setError('Please provide your username, phone number, or email and password.');
       return;
     }
 
@@ -74,10 +74,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div>
               <label className="block text-slate-300 font-medium mb-1.5">
-                Username or Email Address
+                Username, Phone Number, or Email
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <UserIcon className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required

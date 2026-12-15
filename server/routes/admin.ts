@@ -94,14 +94,14 @@ adminRouter.get('/users', (req: AuthRequest, res: Response) => {
   const search = (req.query.search || '').toString().trim().toLowerCase();
 
   let query = `
-    SELECT id, email, username, role, balance, spent, status, referral_code, created_at, timezone, currency
+    SELECT id, email, phone, username, role, balance, spent, status, referral_code, created_at, timezone, currency
     FROM users
   `;
   const params: any[] = [];
 
   if (search) {
-    query += ` WHERE LOWER(username) LIKE ? OR LOWER(email) LIKE ? OR CAST(id AS TEXT) LIKE ?`;
-    params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+    query += ` WHERE LOWER(username) LIKE ? OR LOWER(email) LIKE ? OR LOWER(COALESCE(phone, '')) LIKE ? OR CAST(id AS TEXT) LIKE ?`;
+    params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
   }
 
   query += ` ORDER BY id DESC LIMIT 150`;

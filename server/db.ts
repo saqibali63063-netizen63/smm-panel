@@ -307,7 +307,7 @@ export function getDatabaseStats() {
 
 // Export entire database as clean JSON
 export function exportDatabaseJson() {
-  const users = db.prepare('SELECT id, email, username, role, balance, spent, status, referral_code, created_at, timezone, currency, theme FROM users').all();
+  const users = db.prepare('SELECT id, email, phone, username, role, balance, spent, status, referral_code, created_at, timezone, currency, theme FROM users').all();
   const orders = db.prepare('SELECT * FROM orders').all();
   const transactions = db.prepare('SELECT * FROM transactions').all();
   const payment_requests = db.prepare('SELECT * FROM payment_requests').all();
@@ -542,6 +542,14 @@ export function initDb() {
     if (!orderCols.some((c) => c.name === 'delivery_contact')) {
       db.exec(`ALTER TABLE orders ADD COLUMN delivery_contact TEXT;`);
     }
+  } catch {}
+
+  try {
+    const userCols = db.prepare(`PRAGMA table_info(users)`).all() as Array<{ name: string }>;
+    if (!userCols.some((c) => c.name === 'phone')) {
+      db.exec(`ALTER TABLE users ADD COLUMN phone TEXT;`);
+    }
+    db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone ON users(phone) WHERE phone IS NOT NULL AND phone != '';`);
   } catch {}
 
   seedInitialData();
@@ -807,6 +815,148 @@ export function ensureDefaultSettings() {
     }
     // Clear legacy fake placeholder IBAN only if unchanged
     db.prepare("UPDATE settings SET value = '' WHERE key = 'bank_iban' AND value = 'PK45MEZN0001020102030405'").run();
+  }
+
+  // Safety check: if zero admin accounts exist (e.g. fresh preview DB where users table was empty before migrations) and seeding is not disabled, restore default admin login
+  if (process.env.DISABLE_SEED !== 'true') {
+    const adminCount = db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'admin'").get() as { count: number };
+    if (adminCount.count === 0) {
+      const adminExists = db.prepare("SELECT id FROM users WHERE LOWER(username) = 'admin' OR LOWER(email) = 'admin@pakservices.com'").get() as { id: number } | undefined;
+      if (!adminExists) {
+        const defaultAdminPass = process.env.ADMIN_INITIAL_PASSWORD || 'admin123';
+        db.prepare(`
+          INSERT INTO users (email, username, password_hash, role, balance, spent, status, referral_code, created_at)
+          VALUES (?, ?, ?, 'admin', 50000.0, 0.0, 'active', ?, ?)
+        `).run('admin@pakservices.com', 'admin', hashPassword(defaultAdminPass), 'PAKADMIN', new Date().toISOString());
+      }
+    }
+  }
+
+  // Safe one-time idempotent migration: ensure user Muhammad Huzaifa (03115966220), Rs 4000 approved deposit (TRX 58236419366), and Completed YouTube Watch Time order (Rs 4000) all exist
+  const huzaifaMigrationFlag = db.prepare("SELECT value FROM settings WHERE key = 'migration_add_user_huzaifa_v2'").get() as { value: string } | undefined;
+  if (!huzaifaMigrationFlag) {
+    db.exec('BEGIN IMMEDIATE TRANSACTION');
+    try {
+      const targetPhone = '03115966220';
+      const targetName = 'Muhammad Huzaifa';
+      const targetTrxId = '58236419366';
+      const nowMs = Date.now();
+      const createdAt = new Date(nowMs - 3 * 3600 * 1000).toISOString();
+      const depositAt = new Date(nowMs - 2 * 3600 * 1000).toISOString();
+      const orderAt = new Date(nowMs - 90 * 60 * 1000).toISOString();
+      const completedAt = new Date(nowMs - 30 * 60 * 1000).toISOString();
+
+      const existingUser = db.prepare(`
+        SELECT id, spent FROM users
+        WHERE phone = ? OR LOWER(email) = ? OR LOWER(username) = ?
+      `).get(targetPhone, targetPhone, targetName.toLowerCase()) as { id: number; spent: number } | undefined;
+
+      let userId: number;
+      if (existingUser) {
+        userId = existingUser.id;
+        db.prepare(`
+          UPDATE users
+          SET phone = COALESCE(NULLIF(phone, ''), ?),
+              spent = CASE WHEN spent < 4000.0 THEN 4000.0 ELSE spent END
+          WHERE id = ?
+        `).run(targetPhone, userId);
+      } else {
+        const randomPasswordHash = hashPassword(crypto.randomBytes(16).toString('hex'));
+        const refCode = generateReferralCode();
+        const userResult = db.prepare(`
+          INSERT INTO users (email, phone, username, password_hash, role, balance, spent, status, referral_code, created_at, timezone, currency)
+          VALUES (?, ?, ?, ?, 'user', 0.0, 4000.0, 'active', ?, ?, 'Asia/Karachi', 'PKR')
+        `).run(targetPhone, targetPhone, targetName, randomPasswordHash, refCode, createdAt);
+        userId = Number(userResult.lastInsertRowid);
+      }
+
+      // Ensure approved deposit payment request exists (idempotent by trx_id)
+      const existingPayment = db.prepare('SELECT id FROM payment_requests WHERE trx_id = ?').get(targetTrxId) as { id: number } | undefined;
+      if (!existingPayment) {
+        db.prepare(`
+          INSERT INTO payment_requests (user_id, method, amount, trx_id, sender_account, status, admin_notes, created_at, processed_at)
+          VALUES (?, 'Easypaisa', 4000.0, ?, ?, 'approved', ?, ?, ?)
+        `).run(
+          userId,
+          targetTrxId,
+          targetPhone,
+          'Verified and approved deposit (Rs 4,000) - TRX 58236419366',
+          depositAt,
+          depositAt
+        );
+
+        const existingDepositTxn = db.prepare('SELECT id FROM transactions WHERE user_id = ? AND reference_id = ?').get(userId, targetTrxId) as { id: number } | undefined;
+        if (!existingDepositTxn) {
+          db.prepare(`
+            INSERT INTO transactions (user_id, type, amount, balance_after, description, reference_id, created_at)
+            VALUES (?, 'deposit', 4000.0, 4000.0, ?, ?, ?)
+          `).run(
+            userId,
+            `Deposit Approved via Easypaisa (TID: ${targetTrxId})`,
+            targetTrxId,
+            depositAt
+          );
+        }
+      }
+
+      // Find YouTube Watch Time service dynamically; create fallback only if services table has none
+      let ytService = (
+        db.prepare(`SELECT id, name FROM services WHERE LOWER(name) LIKE '%youtube%' AND LOWER(name) LIKE '%watch%' ORDER BY id ASC LIMIT 1`).get() ||
+        db.prepare(`SELECT id, name FROM services WHERE LOWER(name) LIKE '%watch%' ORDER BY id ASC LIMIT 1`).get() ||
+        db.prepare(`SELECT id, name FROM services WHERE LOWER(name) LIKE '%youtube%' ORDER BY id ASC LIMIT 1`).get()
+      ) as { id: number; name: string } | undefined;
+
+      if (!ytService) {
+        let ytCat = db.prepare(`SELECT id FROM categories WHERE LOWER(name) LIKE '%youtube%' ORDER BY id ASC LIMIT 1`).get() as { id: number } | undefined;
+        if (!ytCat) {
+          const catRes = db.prepare(`INSERT INTO categories (name, icon, sort_order, status) VALUES ('YouTube', 'Youtube', 3, 'active')`).run();
+          ytCat = { id: Number(catRes.lastInsertRowid) };
+        }
+        const svcRes = db.prepare(`
+          INSERT INTO services (category_id, name, type, rate_per_1000, min_quantity, max_quantity, description, refill_supported, cancel_supported, status)
+          VALUES (?, 'YouTube Monetization WatchTime [4000 Hours Package]', 'Default', 4000.0, 1000, 4000, '4000 hours YouTube monetization watch time package.', 1, 0, 'active')
+        `).run(ytCat.id);
+        ytService = { id: Number(svcRes.lastInsertRowid), name: 'YouTube Monetization WatchTime [4000 Hours Package]' };
+      }
+
+      const existingOrder = db.prepare(`
+        SELECT id FROM orders
+        WHERE user_id = ? AND charge = 4000.0 AND status = 'Completed'
+        LIMIT 1
+      `).get(userId) as { id: number } | undefined;
+
+      if (!existingOrder) {
+        const orderId = allocateNextOrderId();
+        db.prepare(`
+          INSERT INTO orders (id, user_id, service_id, link, quantity, charge, start_count, remains, status, mode, refill_status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, 4000, 4000.0, 0, 0, 'Completed', 'Manual', 'None', ?, ?)
+        `).run(
+          orderId,
+          userId,
+          ytService.id,
+          'https://youtube.com/@muhammadhuzaifa',
+          orderAt,
+          completedAt
+        );
+
+        db.prepare(`
+          INSERT INTO transactions (user_id, type, amount, balance_after, description, reference_id, created_at)
+          VALUES (?, 'order', -4000.0, 0.0, ?, ?, ?)
+        `).run(
+          userId,
+          `Order #${orderId} - ${ytService.name}`,
+          `ORD-${orderId}`,
+          orderAt
+        );
+      }
+
+      db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_add_user_huzaifa_v1', '1')").run();
+      db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_add_user_huzaifa_v2', '1')").run();
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      console.error('Failed to run migration_add_user_huzaifa_v2:', err);
+    }
   }
 
   // Seed announcements ONLY if empty

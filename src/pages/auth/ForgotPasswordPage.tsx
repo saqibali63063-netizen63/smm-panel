@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { api } from '../../lib/api.ts';
-import { Zap, Mail, Lock, KeyRound, ArrowRight, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Zap, Phone, Lock, KeyRound, ArrowRight, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 interface ForgotPasswordPageProps {
   onNavigate: (view: string) => void;
@@ -81,7 +81,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           </div>
           <h1 className="text-lg sm:text-xl font-bold text-white">Reset Account Password</h1>
           <p className="text-xs text-slate-400 max-w-xs mx-auto">
-            {step === 1 ? 'Enter your registered email address' : 'Enter verification code and choose new password'}
+            {step === 1 ? 'Enter your registered phone number or email' : 'Enter verification code and choose new password'}
           </p>
         </div>
 
@@ -111,16 +111,16 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
             <form onSubmit={handleRequestPin} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-300 font-medium mb-1.5">
-                  Account Email Address
+                  Phone Number or Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
-                    type="email"
+                    type="text"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder=""
+                    placeholder="03001234567"
                     className="w-full bg-[#070b16] border border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
                   />
                 </div>
@@ -148,7 +148,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
                     required
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
-                    placeholder="Enter PIN from email"
+                    placeholder="Enter 6-digit verification PIN"
                     className="w-full bg-[#070b16] border border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-white font-mono placeholder-slate-500 focus:outline-none focus:border-sky-500"
                   />
                 </div>

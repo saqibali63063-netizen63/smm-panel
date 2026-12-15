@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext.tsx';
-import { Zap, Lock, Mail, User as UserIcon, ArrowRight, AlertCircle, Users, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Zap, Lock, Phone, User as UserIcon, ArrowRight, AlertCircle, Users, Eye, EyeOff } from 'lucide-react';
 
 interface RegisterPageProps {
   onNavigate: (view: string) => void;
@@ -9,7 +9,7 @@ interface RegisterPageProps {
 export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
   const { register } = useAuth();
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -23,6 +23,17 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
     e.preventDefault();
     if (!agreeTerms) {
       setError('You must accept the terms of service.');
+      return;
+    }
+
+    const compactPhone = phone.trim().replace(/[\s\-()]+/g, '');
+    const isValidPhone =
+      /^03\d{9}$/.test(compactPhone) ||
+      /^(?:\+92|0092|92)3\d{9}$/.test(compactPhone) ||
+      /^\+?[1-9]\d{9,14}$/.test(compactPhone);
+
+    if (!isValidPhone) {
+      setError('Please enter a valid phone number (e.g. 03001234567).');
       return;
     }
 
@@ -42,7 +53,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
     try {
       await register({
         username,
-        email,
+        phone: phone.trim(),
         password,
         referral_code: referralCode || undefined
       });
@@ -105,16 +116,18 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
 
             <div>
               <label className="block text-slate-300 font-medium mb-1.5">
-                Email Address
+                Phone Number
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="email"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder=""
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="03001234567"
                   className="w-full bg-[#070b16] border border-slate-700 rounded-lg pl-9 pr-3 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
                 />
               </div>

@@ -107,7 +107,7 @@ export const AdminUsersPage: React.FC<{ onNavigate: (view: string) => void }> = 
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search username, email, ID..."
+              placeholder="Search username, phone, email, ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-[#090f20] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
@@ -164,7 +164,7 @@ export const AdminUsersPage: React.FC<{ onNavigate: (view: string) => void }> = 
                     <td className="py-3 px-4 font-mono font-medium text-slate-400">#{u.id}</td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-white">{u.username}</div>
-                      <div className="text-[11px] text-slate-400 font-mono">{u.email}</div>
+                      <div className="text-[11px] text-slate-400 font-mono">{u.phone || u.email}</div>
                     </td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${

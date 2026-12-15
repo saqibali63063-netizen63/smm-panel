@@ -244,7 +244,7 @@ function getDatabaseStats() {
 	}
 }
 function exportDatabaseJson() {
-	const users = db.prepare("SELECT id, email, username, role, balance, spent, status, referral_code, created_at, timezone, currency, theme FROM users").all();
+	const users = db.prepare("SELECT id, email, phone, username, role, balance, spent, status, referral_code, created_at, timezone, currency, theme FROM users").all();
 	const orders = db.prepare("SELECT * FROM orders").all();
 	const transactions = db.prepare("SELECT * FROM transactions").all();
 	const payment_requests = db.prepare("SELECT * FROM payment_requests").all();
@@ -463,6 +463,10 @@ function initDb() {
 	try {
 		if (!db.prepare(`PRAGMA table_info(orders)`).all().some((c) => c.name === "delivery_contact")) db.exec(`ALTER TABLE orders ADD COLUMN delivery_contact TEXT;`);
 	} catch {}
+	try {
+		if (!db.prepare(`PRAGMA table_info(users)`).all().some((c) => c.name === "phone")) db.exec(`ALTER TABLE users ADD COLUMN phone TEXT;`);
+		db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone ON users(phone) WHERE phone IS NOT NULL AND phone != '';`);
+	} catch {}
 	seedInitialData();
 }
 function getUploadsDirectory() {
@@ -590,7 +594,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 1,
 				name: "Instagram Followers [HQ Real - 30 Days Refill - Non-Drop]",
-				rate: 299,
+				rate: 3299,
 				min: 50,
 				max: 1e5,
 				desc: "High quality worldwide accounts with profile pictures and posts. Instant start, speed 10K-30K/day. 30 days refill button enabled."
@@ -598,7 +602,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 1,
 				name: "Instagram Pakistani Followers [Organic Target - Active]",
-				rate: 750,
+				rate: 3750,
 				min: 100,
 				max: 2e4,
 				desc: "100% targeted Pakistani audiences. Realistic usernames and bio descriptions. Good for local brands and influencers."
@@ -606,7 +610,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 1,
 				name: "Instagram Likes [Instant - Super Fast - High Retention]",
-				rate: 45,
+				rate: 3045,
 				min: 50,
 				max: 5e4,
 				desc: "Instant delivery starts within 60 seconds. Guaranteed delivery with zero drop."
@@ -614,7 +618,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 1,
 				name: "Instagram Reels Views [Viral Boost - High Watch Time]",
-				rate: 15,
+				rate: 3015,
 				min: 100,
 				max: 1e6,
 				desc: "Boosts Instagram algorithm reach and Explore page visibility. Speed 500K/day."
@@ -622,7 +626,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 1,
 				name: "Instagram Custom Comments [Positive English/Urdu]",
-				rate: 850,
+				rate: 3850,
 				min: 10,
 				max: 5e3,
 				desc: "Enter 1 comment per line. Realistic verified-looking active accounts."
@@ -630,7 +634,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 2,
 				name: "TikTok Video Views [For You Page FYP Algorithm Trigger]",
-				rate: 12,
+				rate: 3012,
 				min: 1e3,
 				max: 5e6,
 				desc: "Instant start. High retention views that push videos onto the TikTok FYP recommendation engine."
@@ -638,7 +642,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 2,
 				name: "TikTok Followers [Organic Mixed - 30 Days Guarantee]",
-				rate: 380,
+				rate: 3380,
 				min: 50,
 				max: 5e4,
 				desc: "Start: 0-1 hour. Non-drop followers to unlock TikTok LIVE studio and bio link permissions."
@@ -646,7 +650,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 2,
 				name: "TikTok Likes [Fast Delivery - Zero Drop]",
-				rate: 95,
+				rate: 3095,
 				min: 50,
 				max: 1e5,
 				desc: "Real user accounts, high engagement metrics."
@@ -654,7 +658,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 2,
 				name: "TikTok Shares & Saves [Combo Boost]",
-				rate: 65,
+				rate: 3065,
 				min: 100,
 				max: 5e4,
 				desc: "Essential signal for TikTok algorithm to rank videos on top hashtags."
@@ -670,7 +674,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 3,
 				name: "YouTube Subscribers [Non-Drop - Real Active - Lifetime Refill]",
-				rate: 1150,
+				rate: 4150,
 				min: 50,
 				max: 1e4,
 				desc: "Natural delivery curve of 100-300 subs/day to keep channel safe from YouTube cleanups."
@@ -678,7 +682,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 3,
 				name: "YouTube Views [High Retention - Suggested Videos]",
-				rate: 290,
+				rate: 3290,
 				min: 500,
 				max: 2e5,
 				desc: "View duration 3-8 minutes. Traffic source from YouTube Suggested and Browse features."
@@ -686,7 +690,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 3,
 				name: "YouTube Likes [Instant - 100% Safe]",
-				rate: 120,
+				rate: 3120,
 				min: 50,
 				max: 5e4,
 				desc: "High quality YouTube likes from clean IP residential pools."
@@ -694,7 +698,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 4,
 				name: "Facebook Page Likes & Followers [Non-Drop - Global]",
-				rate: 480,
+				rate: 3480,
 				min: 100,
 				max: 5e4,
 				desc: "Increases both Page Likes and Followers simultaneously. Good for business trust."
@@ -702,7 +706,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 4,
 				name: "Facebook Video Views [3-Second Monetizable]",
-				rate: 40,
+				rate: 3040,
 				min: 500,
 				max: 5e5,
 				desc: "Great for Facebook in-stream ads eligibility requirements (60,000 minutes)."
@@ -710,7 +714,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 4,
 				name: "Facebook Post Reactions [Love, Care, Wow, Haha Mix]",
-				rate: 110,
+				rate: 3110,
 				min: 50,
 				max: 1e4,
 				desc: "Specify reaction type or default mix. Fast start."
@@ -718,7 +722,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 5,
 				name: "Telegram Channel Members [Non-Drop - 60 Days Refill]",
-				rate: 220,
+				rate: 3220,
 				min: 50,
 				max: 5e4,
 				desc: "High quality worldwide members. Zero drop guarantee for 60 days."
@@ -726,7 +730,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 5,
 				name: "Telegram Post Views [Last 10 Posts - Auto Speed]",
-				rate: 25,
+				rate: 3025,
 				min: 100,
 				max: 1e5,
 				desc: "Distributes views across recent 10 messages in your public channel."
@@ -734,7 +738,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 6,
 				name: "Twitter/X Followers [Global High Quality - Fast Start]",
-				rate: 580,
+				rate: 3580,
 				min: 100,
 				max: 25e3,
 				desc: "Fast delivery, clean accounts with profile images and banners."
@@ -742,7 +746,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 6,
 				name: "Twitter/X Retweets & Likes [Engagement Combo]",
-				rate: 320,
+				rate: 3320,
 				min: 50,
 				max: 1e4,
 				desc: "Instant boost to trending tweets."
@@ -750,7 +754,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 7,
 				name: "Spotify Track Plays [Premium USA/UK Streams - Royalty Eligible]",
-				rate: 190,
+				rate: 3190,
 				min: 1e3,
 				max: 5e5,
 				desc: "Real streams eligible for distributor royalties (Distrokid, TuneCore, CDBaby)."
@@ -758,7 +762,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 7,
 				name: "Spotify Monthly Listeners [Algorithm Trigger]",
-				rate: 390,
+				rate: 3390,
 				min: 500,
 				max: 5e4,
 				desc: "Increases monthly active listener count to trigger Spotify Radio and Discover Weekly."
@@ -766,7 +770,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 8,
 				name: "Website Targeted Traffic [Pakistan Visitors - Low Bounce - AdSense Safe]",
-				rate: 140,
+				rate: 3140,
 				min: 1e3,
 				max: 1e5,
 				desc: "Real Pakistani IP residential visitors. Time on site 1-3 minutes. Google Analytics trackable."
@@ -774,7 +778,7 @@ function ensureDefaultSettings() {
 			{
 				cat: 8,
 				name: "Website Global Traffic [USA/Europe Tier 1 - High Duration]",
-				rate: 95,
+				rate: 3095,
 				min: 1e3,
 				max: 1e6,
 				desc: "Tier 1 traffic from search engines (Organic keywords referrers)."
@@ -822,11 +826,11 @@ function ensureDefaultSettings() {
 		},
 		{
 			key: "easypaisa_number",
-			value: "0312-3456789"
+			value: "03417208670"
 		},
 		{
 			key: "easypaisa_title",
-			value: "PakServices / Muhammad Ali"
+			value: "Muhammad Zahid Nawaz"
 		},
 		{
 			key: "easypaisa_qr",
@@ -834,7 +838,7 @@ function ensureDefaultSettings() {
 		},
 		{
 			key: "easypaisa_instructions",
-			value: "Send exact funds via Easypaisa App or *786#. After transferring, enter the 11-digit TID and upload your screenshot."
+			value: "Send exact funds via Easypaisa App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 11-digit TID and upload your screenshot."
 		},
 		{
 			key: "jazzcash_enabled",
@@ -842,11 +846,11 @@ function ensureDefaultSettings() {
 		},
 		{
 			key: "jazzcash_number",
-			value: "0300-9876543"
+			value: "03417208670"
 		},
 		{
 			key: "jazzcash_title",
-			value: "PakServices / Muhammad Ali"
+			value: "Muhammad Zahid Nawaz"
 		},
 		{
 			key: "jazzcash_qr",
@@ -854,7 +858,7 @@ function ensureDefaultSettings() {
 		},
 		{
 			key: "jazzcash_instructions",
-			value: "Send exact funds via JazzCash App or *786#. After transferring, enter the 12-digit TID and upload your screenshot."
+			value: "Send exact funds via JazzCash App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 12-digit TID and upload your screenshot."
 		},
 		{
 			key: "bank_enabled",
@@ -866,19 +870,19 @@ function ensureDefaultSettings() {
 		},
 		{
 			key: "bank_account_number",
-			value: "0102-010203040506"
+			value: "03417208670"
 		},
 		{
 			key: "bank_account_title",
-			value: "PakServices Digital Technologies SMC-Pvt Ltd"
+			value: "Muhammad Zahid Nawaz"
 		},
 		{
 			key: "bank_iban",
-			value: "PK45MEZN0001020102030405"
+			value: ""
 		},
 		{
 			key: "bank_branch",
-			value: "Main Commercial Branch Karachi"
+			value: "Raast / Mobile Linked Account"
 		},
 		{
 			key: "bank_qr",
@@ -886,47 +890,11 @@ function ensureDefaultSettings() {
 		},
 		{
 			key: "bank_instructions",
-			value: "Transfer funds using your bank app via Raast ID, 1Link, or IBFT. Enter bank reference number and upload receipt."
-		},
-		{
-			key: "usdt_enabled",
-			value: "1"
-		},
-		{
-			key: "usdt_bep20_enabled",
-			value: "1"
-		},
-		{
-			key: "usdt_bep20_address",
-			value: "0x88923a41b2c4e511796b4f74d06a92849b21f92e"
-		},
-		{
-			key: "usdt_bep20_qr",
-			value: ""
-		},
-		{
-			key: "usdt_bep20_instructions",
-			value: "Transfer USDT only via BNB Smart Chain (BEP20). Funds sent on wrong networks cannot be recovered."
-		},
-		{
-			key: "usdt_trc20_enabled",
-			value: "1"
-		},
-		{
-			key: "usdt_trc20_address",
-			value: "TXnp9zR8XqW3kmLgP7bK2m9vT5rQ1j8sF"
-		},
-		{
-			key: "usdt_trc20_qr",
-			value: ""
-		},
-		{
-			key: "usdt_trc20_instructions",
-			value: "Transfer USDT only via TRON (TRC20) network. Ensure transaction is confirmed before submitting hash."
+			value: "Transfer funds using your bank app via Raast ID (03417208670 - Muhammad Zahid Nawaz), 1Link, or IBFT. Enter bank reference number and upload receipt."
 		},
 		{
 			key: "support_whatsapp",
-			value: "+92 341 7208670"
+			value: "03417208670"
 		},
 		{
 			key: "support_telegram",
@@ -943,6 +911,124 @@ function ensureDefaultSettings() {
 	];
 	const insertSetting = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
 	for (const set of settingsList) insertSetting.run(set.key, set.value);
+	if (!db.prepare("SELECT value FROM settings WHERE key = 'migration_prices_3000_plus_v1'").get()) {
+		db.prepare("UPDATE services SET rate_per_1000 = ROUND(rate_per_1000 + 3000, 2) WHERE rate_per_1000 < 3000").run();
+		db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_prices_3000_plus_v1', '1')").run();
+	}
+	if (!db.prepare("SELECT value FROM settings WHERE key = 'migration_owner_contact_zahid_v1'").get()) {
+		const upsertSetting = db.prepare(`
+      INSERT INTO settings (key, value) VALUES (?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value
+    `);
+		for (const [k, v] of [
+			["easypaisa_number", "03417208670"],
+			["easypaisa_title", "Muhammad Zahid Nawaz"],
+			["easypaisa_instructions", "Send exact funds via Easypaisa App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 11-digit TID and upload your screenshot."],
+			["jazzcash_number", "03417208670"],
+			["jazzcash_title", "Muhammad Zahid Nawaz"],
+			["jazzcash_instructions", "Send exact funds via JazzCash App or *786# to 03417208670 (Muhammad Zahid Nawaz). After transferring, enter the 12-digit TID and upload your screenshot."],
+			["bank_account_number", "03417208670"],
+			["bank_account_title", "Muhammad Zahid Nawaz"],
+			["bank_branch", "Raast / Mobile Linked Account"],
+			["bank_instructions", "Transfer funds using your bank app via Raast ID (03417208670 - Muhammad Zahid Nawaz), 1Link, or IBFT. Enter bank reference number and upload receipt."],
+			["support_whatsapp", "03417208670"],
+			["migration_owner_contact_zahid_v1", "1"]
+		]) upsertSetting.run(k, v);
+		db.prepare("UPDATE settings SET value = '' WHERE key = 'bank_iban' AND value = 'PK45MEZN0001020102030405'").run();
+	}
+	if (process.env.DISABLE_SEED !== "true") {
+		if (db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'admin'").get().count === 0) {
+			if (!db.prepare("SELECT id FROM users WHERE LOWER(username) = 'admin' OR LOWER(email) = 'admin@pakservices.com'").get()) {
+				const defaultAdminPass = process.env.ADMIN_INITIAL_PASSWORD || "admin123";
+				db.prepare(`
+          INSERT INTO users (email, username, password_hash, role, balance, spent, status, referral_code, created_at)
+          VALUES (?, ?, ?, 'admin', 50000.0, 0.0, 'active', ?, ?)
+        `).run("admin@pakservices.com", "admin", hashPassword(defaultAdminPass), "PAKADMIN", (/* @__PURE__ */ new Date()).toISOString());
+			}
+		}
+	}
+	if (!db.prepare("SELECT value FROM settings WHERE key = 'migration_add_user_huzaifa_v2'").get()) {
+		db.exec("BEGIN IMMEDIATE TRANSACTION");
+		try {
+			const targetPhone = "03115966220";
+			const targetName = "Muhammad Huzaifa";
+			const targetTrxId = "58236419366";
+			const nowMs = Date.now();
+			const createdAt = (/* @__PURE__ */ new Date(nowMs - 108e5)).toISOString();
+			const depositAt = (/* @__PURE__ */ new Date(nowMs - 72e5)).toISOString();
+			const orderAt = (/* @__PURE__ */ new Date(nowMs - 54e5)).toISOString();
+			const completedAt = (/* @__PURE__ */ new Date(nowMs - 18e5)).toISOString();
+			const existingUser = db.prepare(`
+        SELECT id, spent FROM users
+        WHERE phone = ? OR LOWER(email) = ? OR LOWER(username) = ?
+      `).get(targetPhone, targetPhone, targetName.toLowerCase());
+			let userId;
+			if (existingUser) {
+				userId = existingUser.id;
+				db.prepare(`
+          UPDATE users
+          SET phone = COALESCE(NULLIF(phone, ''), ?),
+              spent = CASE WHEN spent < 4000.0 THEN 4000.0 ELSE spent END
+          WHERE id = ?
+        `).run(targetPhone, userId);
+			} else {
+				const randomPasswordHash = hashPassword(crypto.randomBytes(16).toString("hex"));
+				const refCode = generateReferralCode();
+				const userResult = db.prepare(`
+          INSERT INTO users (email, phone, username, password_hash, role, balance, spent, status, referral_code, created_at, timezone, currency)
+          VALUES (?, ?, ?, ?, 'user', 0.0, 4000.0, 'active', ?, ?, 'Asia/Karachi', 'PKR')
+        `).run(targetPhone, targetPhone, targetName, randomPasswordHash, refCode, createdAt);
+				userId = Number(userResult.lastInsertRowid);
+			}
+			if (!db.prepare("SELECT id FROM payment_requests WHERE trx_id = ?").get(targetTrxId)) {
+				db.prepare(`
+          INSERT INTO payment_requests (user_id, method, amount, trx_id, sender_account, status, admin_notes, created_at, processed_at)
+          VALUES (?, 'Easypaisa', 4000.0, ?, ?, 'approved', ?, ?, ?)
+        `).run(userId, targetTrxId, targetPhone, "Verified and approved deposit (Rs 4,000) - TRX 58236419366", depositAt, depositAt);
+				if (!db.prepare("SELECT id FROM transactions WHERE user_id = ? AND reference_id = ?").get(userId, targetTrxId)) db.prepare(`
+            INSERT INTO transactions (user_id, type, amount, balance_after, description, reference_id, created_at)
+            VALUES (?, 'deposit', 4000.0, 4000.0, ?, ?, ?)
+          `).run(userId, `Deposit Approved via Easypaisa (TID: ${targetTrxId})`, targetTrxId, depositAt);
+			}
+			let ytService = db.prepare(`SELECT id, name FROM services WHERE LOWER(name) LIKE '%youtube%' AND LOWER(name) LIKE '%watch%' ORDER BY id ASC LIMIT 1`).get() || db.prepare(`SELECT id, name FROM services WHERE LOWER(name) LIKE '%watch%' ORDER BY id ASC LIMIT 1`).get() || db.prepare(`SELECT id, name FROM services WHERE LOWER(name) LIKE '%youtube%' ORDER BY id ASC LIMIT 1`).get();
+			if (!ytService) {
+				let ytCat = db.prepare(`SELECT id FROM categories WHERE LOWER(name) LIKE '%youtube%' ORDER BY id ASC LIMIT 1`).get();
+				if (!ytCat) {
+					const catRes = db.prepare(`INSERT INTO categories (name, icon, sort_order, status) VALUES ('YouTube', 'Youtube', 3, 'active')`).run();
+					ytCat = { id: Number(catRes.lastInsertRowid) };
+				}
+				const svcRes = db.prepare(`
+          INSERT INTO services (category_id, name, type, rate_per_1000, min_quantity, max_quantity, description, refill_supported, cancel_supported, status)
+          VALUES (?, 'YouTube Monetization WatchTime [4000 Hours Package]', 'Default', 4000.0, 1000, 4000, '4000 hours YouTube monetization watch time package.', 1, 0, 'active')
+        `).run(ytCat.id);
+				ytService = {
+					id: Number(svcRes.lastInsertRowid),
+					name: "YouTube Monetization WatchTime [4000 Hours Package]"
+				};
+			}
+			if (!db.prepare(`
+        SELECT id FROM orders
+        WHERE user_id = ? AND charge = 4000.0 AND status = 'Completed'
+        LIMIT 1
+      `).get(userId)) {
+				const orderId = allocateNextOrderId();
+				db.prepare(`
+          INSERT INTO orders (id, user_id, service_id, link, quantity, charge, start_count, remains, status, mode, refill_status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, 4000, 4000.0, 0, 0, 'Completed', 'Manual', 'None', ?, ?)
+        `).run(orderId, userId, ytService.id, "https://youtube.com/@muhammadhuzaifa", orderAt, completedAt);
+				db.prepare(`
+          INSERT INTO transactions (user_id, type, amount, balance_after, description, reference_id, created_at)
+          VALUES (?, 'order', -4000.0, 0.0, ?, ?, ?)
+        `).run(userId, `Order #${orderId} - ${ytService.name}`, `ORD-${orderId}`, orderAt);
+			}
+			db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_add_user_huzaifa_v1', '1')").run();
+			db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('migration_add_user_huzaifa_v2', '1')").run();
+			db.exec("COMMIT");
+		} catch (err) {
+			db.exec("ROLLBACK");
+			console.error("Failed to run migration_add_user_huzaifa_v2:", err);
+		}
+	}
 	if (db.prepare("SELECT COUNT(*) as count FROM announcements").get().count === 0) {
 		db.prepare(`
       INSERT INTO announcements (title, content, type, active, created_at)
@@ -1108,17 +1194,32 @@ var userRouter = Router();
 userRouter.get("/theme", (_req, res) => {
 	return res.json({ theme: getGlobalTheme() });
 });
+function normalizePhoneNumber(raw) {
+	if (typeof raw !== "string") return null;
+	const compact = raw.trim().replace(/[\s\-()]+/g, "");
+	if (!compact) return null;
+	if (/^03\d{9}$/.test(compact)) return compact;
+	const pkIntl = compact.match(/^(?:\+92|0092|92)(3\d{9})$/);
+	if (pkIntl) return `0${pkIntl[1]}`;
+	if (/^\+?[1-9]\d{9,14}$/.test(compact)) return compact;
+	return null;
+}
 userRouter.post("/auth/register", (req, res) => {
-	const { username, email, password, referral_code } = req.body;
-	if (!username || !email || !password) return res.status(400).json({ error: "Username, email, and password are required." });
-	const cleanUser = String(username).trim();
-	const cleanEmail = String(email).trim().toLowerCase();
-	if (cleanUser.length < 3) return res.status(400).json({ error: "Username must be at least 3 characters." });
-	if (password.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters." });
-	if (db.prepare("SELECT id FROM users WHERE email = ? OR username = ?").get(cleanEmail, cleanUser)) return res.status(400).json({ error: "An account with that email or username already exists." });
+	const { username, phone, email, password, referral_code } = req.body ?? {};
+	const rawPhone = typeof phone === "string" && phone.trim() ? phone : typeof email === "string" ? email : "";
+	if (typeof username !== "string" || !username.trim() || !rawPhone.trim() || typeof password !== "string" || !password) return res.status(400).json({ error: "Username, phone number, and password are required." });
+	const cleanUser = username.trim();
+	const normalizedPhone = normalizePhoneNumber(rawPhone);
+	if (cleanUser.length < 3 || cleanUser.length > 40) return res.status(400).json({ error: "Username must be between 3 and 40 characters." });
+	if (!normalizedPhone) return res.status(400).json({ error: "Please enter a valid phone number (e.g. 03001234567)." });
+	if (password.length < 6 || password.length > 128) return res.status(400).json({ error: "Password must be between 6 and 128 characters." });
+	if (db.prepare(`
+    SELECT id FROM users
+    WHERE LOWER(username) = ? OR phone = ? OR LOWER(email) = ?
+  `).get(cleanUser.toLowerCase(), normalizedPhone, normalizedPhone.toLowerCase())) return res.status(400).json({ error: "An account with that phone number or username already exists." });
 	let referrerId = null;
-	if (referral_code) {
-		const refUser = db.prepare("SELECT id FROM users WHERE referral_code = ?").get(String(referral_code).trim().toUpperCase());
+	if (typeof referral_code === "string" && referral_code.trim()) {
+		const refUser = db.prepare("SELECT id FROM users WHERE referral_code = ?").get(referral_code.trim().toUpperCase());
 		if (refUser) referrerId = refUser.id;
 	}
 	const passwordHash = hashPassword(password);
@@ -1126,14 +1227,15 @@ userRouter.post("/auth/register", (req, res) => {
 	const now = (/* @__PURE__ */ new Date()).toISOString();
 	try {
 		const result = db.prepare(`
-      INSERT INTO users (email, username, password_hash, role, balance, spent, status, referral_code, referred_by, created_at)
-      VALUES (?, ?, ?, 'user', 0.0, 0.0, 'active', ?, ?, ?)
-    `).run(cleanEmail, cleanUser, passwordHash, userReferralCode, referrerId, now);
+      INSERT INTO users (email, phone, username, password_hash, role, balance, spent, status, referral_code, referred_by, created_at)
+      VALUES (?, ?, ?, ?, 'user', 0.0, 0.0, 'active', ?, ?, ?)
+    `).run(normalizedPhone, normalizedPhone, cleanUser, passwordHash, userReferralCode, referrerId, now);
 		const userId = Number(result.lastInsertRowid);
 		const token = createSession(userId);
 		const user = {
 			id: userId,
-			email: cleanEmail,
+			email: normalizedPhone,
+			phone: normalizedPhone,
 			username: cleanUser,
 			role: "user",
 			balance: 0,
@@ -1150,18 +1252,24 @@ userRouter.post("/auth/register", (req, res) => {
 			message: "Account registered successfully!"
 		});
 	} catch (err) {
-		return res.status(500).json({ error: "Registration failed: " + err.message });
+		console.error("Register error:", err);
+		if (err?.message && String(err.message).includes("UNIQUE")) return res.status(400).json({ error: "An account with that phone number or username already exists." });
+		return res.status(500).json({ error: "Registration failed. Please try again." });
 	}
 });
 userRouter.post("/auth/login", (req, res) => {
-	const { emailOrUsername, password } = req.body;
-	if (!emailOrUsername || !password) return res.status(400).json({ error: "Please provide username/email and password." });
-	const term = String(emailOrUsername).trim().toLowerCase();
-	const user = db.prepare(`
-    SELECT * FROM users
-    WHERE LOWER(email) = ? OR LOWER(username) = ?
-  `).get(term, term);
-	if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: "Invalid username/email or password." });
+	const { emailOrUsername, password } = req.body ?? {};
+	if (typeof emailOrUsername !== "string" || !emailOrUsername.trim() || typeof password !== "string" || !password) return res.status(400).json({ error: "Please provide your username, phone number, or email and password." });
+	const term = emailOrUsername.trim().toLowerCase();
+	const normalizedPhone = normalizePhoneNumber(emailOrUsername);
+	const user = normalizedPhone ? db.prepare(`
+        SELECT * FROM users
+        WHERE LOWER(username) = ? OR LOWER(email) = ? OR phone = ? OR LOWER(email) = ?
+      `).get(term, term, normalizedPhone, normalizedPhone.toLowerCase()) : db.prepare(`
+        SELECT * FROM users
+        WHERE LOWER(email) = ? OR LOWER(username) = ? OR phone = ?
+      `).get(term, term, term);
+	if (!user || !verifyPassword(password, user.password_hash)) return res.status(401).json({ error: "Invalid credentials or password." });
 	if (user.status !== "active") return res.status(403).json({ error: "Account suspended. Contact support for assistance." });
 	const token = createSession(user.id);
 	return res.json({
@@ -1169,6 +1277,7 @@ userRouter.post("/auth/login", (req, res) => {
 		user: {
 			id: user.id,
 			email: user.email,
+			phone: user.phone || null,
 			username: user.username,
 			role: user.role,
 			balance: user.balance,
@@ -1184,7 +1293,7 @@ userRouter.post("/auth/login", (req, res) => {
 });
 userRouter.get("/auth/me", requireAuth, (req, res) => {
 	const user = db.prepare(`
-    SELECT id, email, username, role, balance, spent, status, referral_code, created_at, timezone, currency
+    SELECT id, email, phone, username, role, balance, spent, status, referral_code, created_at, timezone, currency
     FROM users
     WHERE id = ?
   `).get(req.user.id);
@@ -1197,25 +1306,31 @@ userRouter.post("/auth/logout", requireAuth, (req, res) => {
 	return res.json({ message: "Logged out successfully" });
 });
 userRouter.post("/auth/forgot-password", (req, res) => {
-	const { email } = req.body;
-	if (!email) return res.status(400).json({ error: "Email address is required." });
-	const user = db.prepare("SELECT id, email, username FROM users WHERE LOWER(email) = ?").get(String(email).trim().toLowerCase());
+	const rawIdentifier = req.body?.phone || req.body?.email || req.body?.identifier;
+	if (typeof rawIdentifier !== "string" || !rawIdentifier.trim()) return res.status(400).json({ error: "Phone number or email address is required." });
+	const term = rawIdentifier.trim().toLowerCase();
+	const normalizedPhone = normalizePhoneNumber(rawIdentifier);
+	const user = normalizedPhone ? db.prepare("SELECT id, email, phone, username FROM users WHERE phone = ? OR LOWER(email) = ? OR LOWER(email) = ?").get(normalizedPhone, normalizedPhone.toLowerCase(), term) : db.prepare("SELECT id, email, phone, username FROM users WHERE LOWER(email) = ? OR phone = ?").get(term, term);
 	if (!user) return res.json({
 		success: true,
-		message: "If that email exists in our system, a password reset instruction has been sent."
+		message: "If that account exists in our system, a password reset instruction has been sent."
 	});
 	const resetPin = Math.floor(1e5 + Math.random() * 9e5).toString();
 	db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").run(`reset_${user.id}`, `${resetPin}:${Date.now() + 9e5}`);
 	return res.json({
 		success: true,
-		message: "Reset instructions have been sent to your email.",
+		message: "Reset verification PIN has been generated for your account.",
 		demoPinNotice: `[DEMO MODE PIN: ${resetPin}]`
 	});
 });
 userRouter.post("/auth/reset-password", (req, res) => {
-	const { email, pin, newPassword } = req.body;
-	if (!email || !pin || !newPassword) return res.status(400).json({ error: "Email, PIN, and new password are required." });
-	const user = db.prepare("SELECT id, email FROM users WHERE LOWER(email) = ?").get(String(email).trim().toLowerCase());
+	const { email, phone, pin, newPassword } = req.body ?? {};
+	const rawIdentifier = typeof phone === "string" && phone.trim() ? phone : email;
+	if (typeof rawIdentifier !== "string" || !rawIdentifier.trim() || !pin || typeof newPassword !== "string" || !newPassword) return res.status(400).json({ error: "Phone number/email, PIN, and new password are required." });
+	if (newPassword.length < 6 || newPassword.length > 128) return res.status(400).json({ error: "New password must be between 6 and 128 characters." });
+	const term = rawIdentifier.trim().toLowerCase();
+	const normalizedPhone = normalizePhoneNumber(rawIdentifier);
+	const user = normalizedPhone ? db.prepare("SELECT id, email, phone FROM users WHERE phone = ? OR LOWER(email) = ? OR LOWER(email) = ?").get(normalizedPhone, normalizedPhone.toLowerCase(), term) : db.prepare("SELECT id, email, phone FROM users WHERE LOWER(email) = ? OR phone = ?").get(term, term);
 	if (!user) return res.status(400).json({ error: "Invalid reset request." });
 	const record = db.prepare("SELECT value FROM settings WHERE key = ?").get(`reset_${user.id}`);
 	if (!record) return res.status(400).json({ error: "No active password reset request found." });
@@ -1577,8 +1692,7 @@ userRouter.get("/payments/methods", (req, res) => {
     WHERE key LIKE 'easypaisa_%'
        OR key LIKE 'jazzcash_%'
        OR key LIKE 'bank_%'
-       OR key LIKE 'usdt_%'
-       OR key IN ('usd_pkr_rate', 'min_deposit_pkr', 'site_name', 'currency_code')
+       OR key IN ('min_deposit_pkr', 'site_name', 'currency_code')
   `).all();
 	const config = {};
 	for (const row of settingsRows) config[row.key] = row.value;
@@ -1594,11 +1708,16 @@ userRouter.get("/payments/requests", requireAuth, (req, res) => {
 });
 userRouter.post("/payments/requests", requireAuth, (req, res) => {
 	const userId = req.user.id;
-	const { method, network, amount, trx_id, sender_account, screenshot_url } = req.body;
+	const { method, amount, trx_id, sender_account, screenshot_url } = req.body;
 	const amt = parseFloat(amount);
 	const cleanTrx = (trx_id || "").trim();
+	const allowedMethods = [
+		"Easypaisa",
+		"JazzCash",
+		"Bank Transfer"
+	];
 	if (!method || isNaN(amt) || amt <= 0 || !cleanTrx) return res.status(400).json({ error: "Payment method, amount, and Transaction ID (TRX ID) are required." });
-	if (method === "USDT" && !network) return res.status(400).json({ error: "Please specify the USDT network (BEP20 or TRC20)." });
+	if (!allowedMethods.includes(String(method))) return res.status(400).json({ error: "Unsupported payment method. Please use Easypaisa, JazzCash, or Bank Transfer." });
 	const minDepositRow = db.prepare("SELECT value FROM settings WHERE key = 'min_deposit_pkr'").get();
 	const minDeposit = minDepositRow ? parseFloat(minDepositRow.value) : 100;
 	if (amt < minDeposit) return res.status(400).json({ error: `Minimum deposit amount is Rs ${minDeposit}.` });
@@ -1607,8 +1726,8 @@ userRouter.post("/payments/requests", requireAuth, (req, res) => {
 	try {
 		const result = db.prepare(`
       INSERT INTO payment_requests (user_id, method, network, amount, trx_id, sender_account, screenshot_url, status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
-    `).run(userId, method, network || null, amt, cleanTrx, sender_account || "", screenshot_url || "", now);
+      VALUES (?, ?, NULL, ?, ?, ?, ?, 'pending', ?)
+    `).run(userId, method, amt, cleanTrx, sender_account || "", screenshot_url || "", now);
 		return res.status(201).json({
 			success: true,
 			request_id: Number(result.lastInsertRowid),
@@ -1836,13 +1955,13 @@ adminRouter.get("/overview", (req, res) => {
 adminRouter.get("/users", (req, res) => {
 	const search = (req.query.search || "").toString().trim().toLowerCase();
 	let query = `
-    SELECT id, email, username, role, balance, spent, status, referral_code, created_at, timezone, currency
+    SELECT id, email, phone, username, role, balance, spent, status, referral_code, created_at, timezone, currency
     FROM users
   `;
 	const params = [];
 	if (search) {
-		query += ` WHERE LOWER(username) LIKE ? OR LOWER(email) LIKE ? OR CAST(id AS TEXT) LIKE ?`;
-		params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+		query += ` WHERE LOWER(username) LIKE ? OR LOWER(email) LIKE ? OR LOWER(COALESCE(phone, '')) LIKE ? OR CAST(id AS TEXT) LIKE ?`;
+		params.push(`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`);
 	}
 	query += ` ORDER BY id DESC LIMIT 150`;
 	const users = db.prepare(query).all(...params);
@@ -2399,7 +2518,6 @@ adminRouter.post("/services/delete-all", (req, res) => {
 adminRouter.get("/payments", (req, res) => {
 	const status = (req.query.status || "all").toString();
 	const method = (req.query.method || "all").toString();
-	const network = (req.query.network || "all").toString();
 	let query = `
     SELECT p.*, u.username, u.email, u.balance as current_user_balance
     FROM payment_requests p
@@ -2414,10 +2532,6 @@ adminRouter.get("/payments", (req, res) => {
 	if (method && method !== "all") {
 		query += ` AND LOWER(p.method) = ?`;
 		params.push(method.toLowerCase());
-	}
-	if (network && network !== "all") {
-		query += ` AND LOWER(p.network) = ?`;
-		params.push(network.toLowerCase());
 	}
 	query += ` ORDER BY p.id DESC LIMIT 150`;
 	const payments = db.prepare(query).all(...params);
@@ -2444,7 +2558,7 @@ adminRouter.post("/payments/:id/process", (req, res) => {
         WHERE id = ?
       `).run(notes || "Payment verified and approved.", now, requestId);
 			db.prepare("UPDATE users SET balance = ? WHERE id = ?").run(newBalance, user.id);
-			const methodLabel = paymentReq.network ? `${paymentReq.method} (${paymentReq.network})` : paymentReq.method;
+			const methodLabel = paymentReq.method;
 			db.prepare(`
         INSERT INTO transactions (user_id, type, amount, balance_after, description, reference_id, created_at)
         VALUES (?, 'deposit', ?, ?, ?, ?, ?)

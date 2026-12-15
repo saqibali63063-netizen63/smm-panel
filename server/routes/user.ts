@@ -15,35 +15,65 @@ userRouter.get('/theme', (_req: Request, res: Response) => {
   return res.json({ theme: getGlobalTheme() });
 });
 
+// Normalize & validate phone number (Pakistani 03XXXXXXXXX / +923XXXXXXXXX or international 10-15 digits)
+function normalizePhoneNumber(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const compact = raw.trim().replace(/[\s\-()]+/g, '');
+  if (!compact) return null;
+
+  // Pakistani local mobile: 03XXXXXXXXX
+  if (/^03\d{9}$/.test(compact)) {
+    return compact;
+  }
+  // Pakistani international formats: +923XXXXXXXXX, 923XXXXXXXXX, 00923XXXXXXXXX
+  const pkIntl = compact.match(/^(?:\+92|0092|92)(3\d{9})$/);
+  if (pkIntl) {
+    return `0${pkIntl[1]}`;
+  }
+  // Generic valid international phone number (10 to 15 digits, optional leading +)
+  if (/^\+?[1-9]\d{9,14}$/.test(compact)) {
+    return compact;
+  }
+  return null;
+}
+
 // Register
 userRouter.post('/auth/register', (req: Request, res: Response) => {
-  const { username, email, password, referral_code } = req.body;
+  const { username, phone, email, password, referral_code } = req.body ?? {};
+  const rawPhone = typeof phone === 'string' && phone.trim() ? phone : (typeof email === 'string' ? email : '');
 
-  if (!username || !email || !password) {
-    return res.status(400).json({ error: 'Username, email, and password are required.' });
+  if (typeof username !== 'string' || !username.trim() || !rawPhone.trim() || typeof password !== 'string' || !password) {
+    return res.status(400).json({ error: 'Username, phone number, and password are required.' });
   }
 
-  const cleanUser = String(username).trim();
-  const cleanEmail = String(email).trim().toLowerCase();
+  const cleanUser = username.trim();
+  const normalizedPhone = normalizePhoneNumber(rawPhone);
 
-  if (cleanUser.length < 3) {
-    return res.status(400).json({ error: 'Username must be at least 3 characters.' });
+  if (cleanUser.length < 3 || cleanUser.length > 40) {
+    return res.status(400).json({ error: 'Username must be between 3 and 40 characters.' });
   }
 
-  if (password.length < 6) {
-    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  if (!normalizedPhone) {
+    return res.status(400).json({ error: 'Please enter a valid phone number (e.g. 03001234567).' });
   }
 
-  // Check existing
-  const existing = db.prepare('SELECT id FROM users WHERE email = ? OR username = ?').get(cleanEmail, cleanUser) as any;
+  if (password.length < 6 || password.length > 128) {
+    return res.status(400).json({ error: 'Password must be between 6 and 128 characters.' });
+  }
+
+  // Check existing (case-insensitive username or matching phone/email)
+  const existing = db.prepare(`
+    SELECT id FROM users
+    WHERE LOWER(username) = ? OR phone = ? OR LOWER(email) = ?
+  `).get(cleanUser.toLowerCase(), normalizedPhone, normalizedPhone.toLowerCase()) as any;
   if (existing) {
-    return res.status(400).json({ error: 'An account with that email or username already exists.' });
+    return res.status(400).json({ error: 'An account with that phone number or username already exists.' });
   }
 
   // Check referrer if provided
   let referrerId: number | null = null;
-  if (referral_code) {
-    const refUser = db.prepare('SELECT id FROM users WHERE referral_code = ?').get(String(referral_code).trim().toUpperCase()) as any;
+  if (typeof referral_code === 'string' && referral_code.trim()) {
+    const refUser = db.prepare('SELECT id FROM users WHERE referral_code = ?').get(referral_code.trim().toUpperCase()) as any;
     if (refUser) {
       referrerId = refUser.id;
     }
@@ -55,16 +85,17 @@ userRouter.post('/auth/register', (req: Request, res: Response) => {
 
   try {
     const result = db.prepare(`
-      INSERT INTO users (email, username, password_hash, role, balance, spent, status, referral_code, referred_by, created_at)
-      VALUES (?, ?, ?, 'user', 0.0, 0.0, 'active', ?, ?, ?)
-    `).run(cleanEmail, cleanUser, passwordHash, userReferralCode, referrerId, now);
+      INSERT INTO users (email, phone, username, password_hash, role, balance, spent, status, referral_code, referred_by, created_at)
+      VALUES (?, ?, ?, ?, 'user', 0.0, 0.0, 'active', ?, ?, ?)
+    `).run(normalizedPhone, normalizedPhone, cleanUser, passwordHash, userReferralCode, referrerId, now);
 
     const userId = Number(result.lastInsertRowid);
     const token = createSession(userId);
 
     const user = {
       id: userId,
-      email: cleanEmail,
+      email: normalizedPhone,
+      phone: normalizedPhone,
       username: cleanUser,
       role: 'user',
       balance: 0.0,
@@ -78,26 +109,37 @@ userRouter.post('/auth/register', (req: Request, res: Response) => {
 
     return res.status(201).json({ token, user, message: 'Account registered successfully!' });
   } catch (err: any) {
-    return res.status(500).json({ error: 'Registration failed: ' + err.message });
+    console.error('Register error:', err);
+    if (err?.message && String(err.message).includes('UNIQUE')) {
+      return res.status(400).json({ error: 'An account with that phone number or username already exists.' });
+    }
+    return res.status(500).json({ error: 'Registration failed. Please try again.' });
   }
 });
 
 // Login
 userRouter.post('/auth/login', (req: Request, res: Response) => {
-  const { emailOrUsername, password } = req.body;
+  const { emailOrUsername, password } = req.body ?? {};
 
-  if (!emailOrUsername || !password) {
-    return res.status(400).json({ error: 'Please provide username/email and password.' });
+  if (typeof emailOrUsername !== 'string' || !emailOrUsername.trim() || typeof password !== 'string' || !password) {
+    return res.status(400).json({ error: 'Please provide your username, phone number, or email and password.' });
   }
 
-  const term = String(emailOrUsername).trim().toLowerCase();
-  const user = db.prepare(`
-    SELECT * FROM users
-    WHERE LOWER(email) = ? OR LOWER(username) = ?
-  `).get(term, term) as any;
+  const term = emailOrUsername.trim().toLowerCase();
+  const normalizedPhone = normalizePhoneNumber(emailOrUsername);
+
+  const user = normalizedPhone
+    ? (db.prepare(`
+        SELECT * FROM users
+        WHERE LOWER(username) = ? OR LOWER(email) = ? OR phone = ? OR LOWER(email) = ?
+      `).get(term, term, normalizedPhone, normalizedPhone.toLowerCase()) as any)
+    : (db.prepare(`
+        SELECT * FROM users
+        WHERE LOWER(email) = ? OR LOWER(username) = ? OR phone = ?
+      `).get(term, term, term) as any);
 
   if (!user || !verifyPassword(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Invalid username/email or password.' });
+    return res.status(401).json({ error: 'Invalid credentials or password.' });
   }
 
   if (user.status !== 'active') {
@@ -111,6 +153,7 @@ userRouter.post('/auth/login', (req: Request, res: Response) => {
     user: {
       id: user.id,
       email: user.email,
+      phone: user.phone || null,
       username: user.username,
       role: user.role,
       balance: user.balance,
@@ -129,7 +172,7 @@ userRouter.post('/auth/login', (req: Request, res: Response) => {
 userRouter.get('/auth/me', requireAuth, (req: AuthRequest, res: Response) => {
   // Fresh lookup for real-time balance
   const user = db.prepare(`
-    SELECT id, email, username, role, balance, spent, status, referral_code, created_at, timezone, currency
+    SELECT id, email, phone, username, role, balance, spent, status, referral_code, created_at, timezone, currency
     FROM users
     WHERE id = ?
   `).get(req.user!.id) as any;
@@ -152,15 +195,23 @@ userRouter.post('/auth/logout', requireAuth, (req: AuthRequest, res: Response) =
 
 // Forgot Password (Simulated secure token / reset link generator)
 userRouter.post('/auth/forgot-password', (req: Request, res: Response) => {
-  const { email } = req.body;
-  if (!email) return res.status(400).json({ error: 'Email address is required.' });
+  const rawIdentifier = req.body?.phone || req.body?.email || req.body?.identifier;
+  if (typeof rawIdentifier !== 'string' || !rawIdentifier.trim()) {
+    return res.status(400).json({ error: 'Phone number or email address is required.' });
+  }
 
-  const user = db.prepare('SELECT id, email, username FROM users WHERE LOWER(email) = ?').get(String(email).trim().toLowerCase()) as any;
+  const term = rawIdentifier.trim().toLowerCase();
+  const normalizedPhone = normalizePhoneNumber(rawIdentifier);
+
+  const user = normalizedPhone
+    ? (db.prepare('SELECT id, email, phone, username FROM users WHERE phone = ? OR LOWER(email) = ? OR LOWER(email) = ?').get(normalizedPhone, normalizedPhone.toLowerCase(), term) as any)
+    : (db.prepare('SELECT id, email, phone, username FROM users WHERE LOWER(email) = ? OR phone = ?').get(term, term) as any);
+
   if (!user) {
     // Return friendly generic response for security
     return res.json({
       success: true,
-      message: 'If that email exists in our system, a password reset instruction has been sent.'
+      message: 'If that account exists in our system, a password reset instruction has been sent.'
     });
   }
 
@@ -170,7 +221,7 @@ userRouter.post('/auth/forgot-password', (req: Request, res: Response) => {
 
   return res.json({
     success: true,
-    message: 'Reset instructions have been sent to your email.',
+    message: 'Reset verification PIN has been generated for your account.',
     // In preview sandbox we supply the verification PIN directly so the tester can test immediately:
     demoPinNotice: `[DEMO MODE PIN: ${resetPin}]`
   });
@@ -178,12 +229,23 @@ userRouter.post('/auth/forgot-password', (req: Request, res: Response) => {
 
 // Reset Password with verification PIN
 userRouter.post('/auth/reset-password', (req: Request, res: Response) => {
-  const { email, pin, newPassword } = req.body;
-  if (!email || !pin || !newPassword) {
-    return res.status(400).json({ error: 'Email, PIN, and new password are required.' });
+  const { email, phone, pin, newPassword } = req.body ?? {};
+  const rawIdentifier = typeof phone === 'string' && phone.trim() ? phone : email;
+  if (typeof rawIdentifier !== 'string' || !rawIdentifier.trim() || !pin || typeof newPassword !== 'string' || !newPassword) {
+    return res.status(400).json({ error: 'Phone number/email, PIN, and new password are required.' });
   }
 
-  const user = db.prepare('SELECT id, email FROM users WHERE LOWER(email) = ?').get(String(email).trim().toLowerCase()) as any;
+  if (newPassword.length < 6 || newPassword.length > 128) {
+    return res.status(400).json({ error: 'New password must be between 6 and 128 characters.' });
+  }
+
+  const term = rawIdentifier.trim().toLowerCase();
+  const normalizedPhone = normalizePhoneNumber(rawIdentifier);
+
+  const user = normalizedPhone
+    ? (db.prepare('SELECT id, email, phone FROM users WHERE phone = ? OR LOWER(email) = ? OR LOWER(email) = ?').get(normalizedPhone, normalizedPhone.toLowerCase(), term) as any)
+    : (db.prepare('SELECT id, email, phone FROM users WHERE LOWER(email) = ? OR phone = ?').get(term, term) as any);
+
   if (!user) return res.status(400).json({ error: 'Invalid reset request.' });
 
   const record = db.prepare('SELECT value FROM settings WHERE key = ?').get(`reset_${user.id}`) as any;

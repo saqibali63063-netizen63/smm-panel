@@ -65,7 +65,7 @@ export const api = {
       body: JSON.stringify(body)
     }),
 
-  register: (body: { username: string; email: string; password: string; referral_code?: string }) =>
+  register: (body: { username: string; phone: string; password: string; referral_code?: string }) =>
     apiRequest<{ token: string; user: User; message: string }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(body)

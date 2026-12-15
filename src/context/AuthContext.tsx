@@ -8,7 +8,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAdmin: boolean;
   login: (emailOrUsername: string, password: string) => Promise<User>;
-  register: (data: { username: string; email: string; password: string; referral_code?: string }) => Promise<User>;
+  register: (data: { username: string; phone: string; password: string; referral_code?: string }) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -52,7 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res.user;
   };
 
-  const register = async (data: { username: string; email: string; password: string; referral_code?: string }): Promise<User> => {
+  const register = async (data: { username: string; phone: string; password: string; referral_code?: string }): Promise<User> => {
     const res = await api.register(data);
     setStoredToken(res.token);
     setToken(res.token);
